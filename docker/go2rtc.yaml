@@ -1,0 +1,5 @@
+---
+streams:
+  photobooth: exec:/usr/local/bin/gphoto2-live#killsignal=2#killtimeout=5
+log:
+  exec: trace

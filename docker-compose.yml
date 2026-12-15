@@ -1,10 +1,24 @@
-version: "3.9"
-
 services:
   photobooth:
     build: .
+    restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
+      - "1984:1984"
     environment:
       - COMPOSER_VERSION=2
+    volumes:
+      # Camera: the whole USB bus, so it keeps working after the camera is
+      # turned off and on (the device number changes). 189 = USB devices.
+      - /dev/bus/usb:/dev/bus/usb
+      - config:/data/config
+      - data:/app/data
+      - private:/app/private
+    device_cgroup_rules:
+      - "c 189:* rmw"
+
+volumes:
+  config:
+  data:
+  private:
