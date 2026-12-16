@@ -15,6 +15,7 @@
 - No modificar `src/Collage.php`, `api/getCollageLayouts.php` ni `template/collage/`.
 - Ruta de guardado: `private/collage/layouts/<orientation>/<id>.json`, `orientation` ∈ `landscape|portrait`.
 - `id` = slug del Nombre (`a-z0-9` y `-`). Con "Duplicar": empieza con `2x`. Sin "Duplicar": nunca empieza con `2x`.
+- Si el slug del Nombre empieza con `2x`, "Duplicar" queda forzado: la casilla se marca y se bloquea en el navegador, y el servidor lo trata como 2x (con la validación de número par).
 - El campo `name` del JSON guarda el Nombre tal como lo escribió el usuario.
 - El generador no vuelve a escribir `private/collage.json`. Solo se puede abrir para "Guardar como nuevo".
 - Textos nuevos en `resources/lang/en.json` y `resources/lang/es.json`, con prefijo `collage:generator:`.
@@ -24,7 +25,7 @@
 ## Review Focus
 
 1. Nombre con acentos, espacios o símbolos ("Navidad 2 + 2 (Option 1)", "Boda Ñandú") → id legible (`navidad-2-2-option-1`, `boda-nandu`). Un nombre que solo tiene símbolos ("+++") se rechaza. — Task 1.
-2. Nombre que ya empieza con "2x" ("2x4 Boda") con y sin Duplicar → con Duplicar `2x4-boda`, sin Duplicar `c-2x4-boda`. Nunca se vuelve 2x sin la casilla. — Task 1.
+2. Nombre que empieza con "2x" ("2x4 Boda") enviado con `duplicate=false` (p. ej. la casilla se desbloqueó a mano) → id `2x4-boda` y se aplica la validación de número par igual que con la casilla marcada. — Task 1 y Task 2.
 3. Guardar un collage sin cambiar nada (mismo id y misma orientación) → sobrescribe en el sitio, no da error de "ya existe" consigo mismo. — Task 2.
 4. Una petición con `../` u orientación inválida → se rechaza, no escribe fuera de `private/collage/layouts`. — Task 1 y Task 2.
 5. Renombrar el collage activo en Admin → `collage.layout` y `collage.layouts_enabled` apuntan al id nuevo, y el número de fotos se recalcula. — Task 3 y Task 4.
@@ -45,6 +46,7 @@
     - `public const ORIENTATIONS = ['landscape', 'portrait'];`
     - `public function __construct(string $layoutsDir)`. Ruta absoluta de `private/collage/layouts`.
     - `public static function slugify(string $name): string`
+    - `public static function forcesDuplicate(string $name): bool`. Devuelve `true` si `slugify($name)` empieza con `2x`.
     - `public static function buildId(string $name, bool $duplicate): string`. Lanza `CustomCollageException('collage:generator:error_invalid_name')` si el slug queda vacío.
     - `public function list(): array`. Lista de `['orientation' => string, 'id' => string, 'name' => string]`, ordenada por orientación (`landscape` primero) y después por `name` (`strnatcasecmp`). `name` = campo `name` del JSON, o el id si no hay. Ignora los archivos que no son JSON válido.
     - `public function load(string $orientation, string $id): array`. Devuelve el JSON decodificado. Lanza `CustomCollageException('collage:generator:error_not_found')` si no existe.
@@ -93,10 +95,13 @@ public static function idProvider(): array
         ['Boda Ana', false, 'boda-ana'],
         ['Boda Ana', true, '2x-boda-ana'],
         ['2x4 Boda', true, '2x4-boda'],
-        ['2x4 Boda', false, 'c-2x4-boda'],
+        ['2x4 Boda', false, '2x4-boda'],
         ['2x Boda', true, '2x-boda'],
     ];
 }
+
+public function testForcesDuplicate(): void
+// forcesDuplicate('2x4 Boda') true; forcesDuplicate('2X Boda') true; forcesDuplicate('Boda 2x') false
 
 public function testBuildIdRejectsEmptySlug(): void
 {
@@ -135,7 +140,7 @@ Expected: FAIL con `Class "Photobooth\Service\CustomCollageService" not found`.
 - [ ] **Step 3: Implementar `CustomCollageException` y `CustomCollageService` (métodos de arriba)**
 
 `slugify`: transliterar con `iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', ...)` (si devuelve `false`, usar el texto original). En Alpine/musl `iconv` translitera mal, pero la imagen es Debian 12. Después, minúsculas, cambiar `[^a-z0-9]+` por `-` y quitar los `-` de los extremos.
-`buildId`: `$slug = slugify($name)`. Vacío → excepción. Con duplicate: si `$slug` empieza con `2x` se queda igual; si no, `'2x-' . $slug`. Sin duplicate: si `$slug` empieza con `2x`, `'c-' . $slug`.
+`buildId`: `$slug = slugify($name)`. Vacío → excepción. Si `$slug` empieza con `2x` se queda igual (con o sin duplicate). Si no: con duplicate `'2x-' . $slug`, sin duplicate `$slug`.
 
 - [ ] **Step 4: Ejecutar los tests y verificar que pasan**
 
@@ -163,6 +168,7 @@ git commit -m "feat: add CustomCollageService with ids, listing and loading"
   - `public function save(array $collage, string $name, string $orientation, bool $duplicate, ?string $originalOrientation = null, ?string $originalId = null): array`. Devuelve `['orientation' => string, 'id' => string]`.
     - `$collage` es el JSON del generador. Se guarda con `name` = `$name` (sin espacios en los extremos) y `JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`.
     - Nombre vacío después de `trim` → `CustomCollageException('collage:generator:error_invalid_name')`.
+    - Primero `$duplicate = $duplicate || self::forcesDuplicate($name)`.
     - `$duplicate` y un número impar de elementos en `$collage['layout']` (o `layout` vacío) → `CustomCollageException('collage:generator:error_odd_images')`.
     - Destino = `path($orientation, buildId($name, $duplicate))`. Si existe y no es el original → `CustomCollageException('collage:generator:error_exists', ['name' => <name del existente>, 'orientation' => $orientation])`.
     - Con original (`$originalId !== null`) y destino distinto del original: escribe el destino y después borra el original. Si el original no existe → `error_not_found`.
@@ -202,6 +208,9 @@ public function testRenameOntoAnotherCollageIsRejectedAndKeepsBoth(): void
 
 public function testDuplicateWithOddImagesIsRejected(): void
 // layout de 3 elementos con duplicate=true → error_odd_images; no se crea archivo
+
+public function testNameStartingWith2xForcesOddValidation(): void
+// save(layout de 3, '2x Boda', 'landscape', false) → error_odd_images
 
 public function testEmptyNameIsRejected(): void        // '   ' → error_invalid_name
 
@@ -384,16 +393,20 @@ Igual que la función actual para construir `configuration` (incluido `layout` c
 - Los textos de los dos errores llegan desde PHP como `data-` en `#configuration_form` (`data-error-name`, `data-error-odd`).
 - Quitar la rama de `#can_submit` / `enable_write_message` (los errores de escritura los devuelve el servidor).
 
-- [ ] **Step 3: Quitar fotos**
+- [ ] **Step 3: Forzar "Duplicar" con nombres que empiezan con 2x**
+
+Función `syncDuplicateWithName()`, llamada en cada `input` de `collage_name` y al cargar la página. Si el nombre, pasado a minúsculas y sin espacios al principio, empieza con `2x`, marca `collage_duplicate` y lo desactiva (`disabled`). Si no, lo vuelve a activar sin cambiar si está marcado. Al enviar, `collage-duplicate` sale de `.prop('checked')`, que también funciona con la casilla desactivada.
+
+- [ ] **Step 4: Quitar fotos**
 
 `hideImage(containerId)` llama a `updateRemoveButtons()` al final. `#addImage` también la llama después de mostrar el hueco. `loadCurrentConfig()` la llama al terminar. En la carga inicial se llama siempre. Después de ocultar una foto también hay que refrescar la vista previa: llamar a lo mismo que llama hoy un cambio en los ajustes (`changeGeneralSetting()`).
 
-- [ ] **Step 4: Lint**
+- [ ] **Step 5: Lint**
 
 Run: `docker run --rm -v "$PWD":/app -w /app node:20 sh -c "npm ci --ignore-scripts -s && npx eslint assets/js/admin/generator.js && npx prettier --check assets/js/admin/generator.js"`
 Expected: sin errores. Si prettier se queja, `npx prettier --write` sobre ese archivo y volver a ejecutar.
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add assets/js/admin/generator.js admin/generator/index.php
@@ -418,10 +431,11 @@ Comprobar, en este orden:
 2. Quitar una foto con "−" → quedan 3 en ajustes y en la vista previa. Con 1 sola, el "−" no se ve.
 3. Con 3 fotos, marcar Duplicar → Guardar → aviso de número par, no se envía.
 4. Con 4 fotos y Duplicar → Guardar → el archivo pasa a `2x-navidad-2-2.json` y el viejo ya no está.
-5. Guardar como nuevo con el mismo nombre → aviso «Ya existe un collage «Navidad 2 + 2» (Horizontal)».
-6. En Admin → Collage, elegir el layout "Navidad 2 + 2" y guardar. Volver al generador, cambiar el nombre a "Navidad Fiesta" y Guardar → en Admin el layout seleccionado sigue siendo ese collage, ahora con el nombre nuevo. El número de fotos es 2 (2x de 4 huecos).
-7. Eliminar ese collage → aviso de que está activo. Elegir otro layout en Admin, volver y Eliminar → desaparece de la lista.
-8. Sacar un collage desde Photobooth con un layout custom guardado → se genera sin errores (`docker compose logs --tail 50`).
+5. Escribir "2x Prueba" como nombre → la casilla Duplicar se marca sola y no se puede desmarcar. Borrar el "2x" → se puede desmarcar otra vez.
+6. Guardar como nuevo con el mismo nombre → aviso «Ya existe un collage «Navidad 2 + 2» (Horizontal)».
+7. En Admin → Collage, elegir el layout "Navidad 2 + 2" y guardar. Volver al generador, cambiar el nombre a "Navidad Fiesta" y Guardar → en Admin el layout seleccionado sigue siendo ese collage, ahora con el nombre nuevo. El número de fotos es 2 (2x de 4 huecos).
+8. Eliminar ese collage → aviso de que está activo. Elegir otro layout en Admin, volver y Eliminar → desaparece de la lista.
+9. Sacar un collage desde Photobooth con un layout custom guardado → se genera sin errores (`docker compose logs --tail 50`).
 
 - [ ] **Step 3: Apagar**
 
