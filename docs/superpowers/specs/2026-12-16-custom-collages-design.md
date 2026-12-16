@@ -56,20 +56,21 @@ Orientación:  ( Horizontal ▾ )
 - Ruta: `private/collage/layouts/<orientation>/<id>.json` (crea las carpetas si no existen).
 - `id` = nombre pasado a minúsculas, sin acentos, con lo que no sea `a-z0-9` cambiado por `-`.
   Con "Duplicar" marcado: `2x-<id>`. Sin marcar: nunca empieza con `2x`.
-- El id se fija al crear el collage. Cambiar después el **Nombre** solo cambia el `name` (la etiqueta),
-  no el archivo.
+- El id siempre sale del Nombre y de la casilla "Duplicar": cambiar el **Nombre** de un collage ya
+  guardado también cambia el nombre del archivo. Así el nombre que ve el usuario y el archivo
+  siempre coinciden, y un choque de nombres se puede explicar con el nombre visible.
 - Al cargar un collage, "Duplicar" se marca si el id empieza con `2x` y la orientación sale de la carpeta.
 
 ### Guardar como nuevo
 - El nombre es obligatorio. Si ya existe un collage con ese id en esa orientación, no se guarda y se
-  avisa ("ya existe un collage con ese nombre").
+  avisa nombrando el collage con el que choca (su `name` y su orientación).
 
 ### Guardar (sobrescribe el collage cargado)
 - Desactivado si no hay collage cargado o si el cargado es `collage.json (antiguo)`; para ese solo
   existe "Guardar como nuevo".
-- Si se marcó o desmarcó "Duplicar", o se cambió la orientación, el archivo cambia de nombre o de carpeta:
-  `2x-boda` ↔ `boda`, `landscape/` ↔ `portrait/`.
-  - Si el destino ya existe, no se guarda y se avisa.
+- Si se cambió el Nombre, se marcó o desmarcó "Duplicar", o se cambió la orientación, el archivo cambia
+  de nombre o de carpeta: `boda` → `boda-ana`, `2x-boda` ↔ `boda`, `landscape/` ↔ `portrait/`.
+  - Si el destino ya existe (otro collage), no se guarda y se avisa nombrando ese collage.
   - Se escribe el archivo nuevo y se borra el viejo.
   - Si el id cambió, en la configuración de Admin se reemplaza el id viejo por el nuevo en
     `collage.layout` y en `collage.layouts_enabled`.
@@ -101,8 +102,7 @@ Orientación:  ( Horizontal ▾ )
   `docker-wsl-camera`.
 
 ## Decisiones mías (el usuario puede corregirlas)
-- El id no cambia al editar el Nombre; solo cambia por el 2x o la orientación.
-- Un nombre que ya existe se rechaza en lugar de preguntar si se sobrescribe.
+- Un nombre que ya existe se rechaza (diciendo con qué collage choca) en lugar de preguntar si se sobrescribe.
 - No se puede eliminar el collage activo.
 - Textos nuevos en `resources/lang/en.json` y `es.json`.
 - La lógica de archivos (listar, guardar, renombrar, eliminar, actualizar la configuración) va en una
