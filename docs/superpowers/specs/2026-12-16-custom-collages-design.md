@@ -20,6 +20,7 @@ manda como PR al proyecto oficial, se ajusta entonces.
 - Cargar cualquiera en el generador, editarlo y guardarlo de nuevo.
 - Opción "Duplicar fotos (tira 2x)" con validación de número par de huecos.
 - Dejar de usar `private/collage.json` en el generador.
+- Poder quitar fotos del collage desde el generador.
 
 ## No objetivos
 - No cambiar `src/Collage.php` ni cómo se genera el collage.
@@ -88,6 +89,19 @@ Orientación:  ( Horizontal ▾ )
 - Pide confirmación. Si el collage es el activo en Admin (`collage.layout`), no se elimina y se avisa.
   Si está en `collage.layouts_enabled`, se quita de esa lista.
 - `collage.json (antiguo)` no se puede eliminar desde aquí.
+
+### Quitar fotos
+- Hoy cada foto del generador ya trae un botón "−" (`admin/generator/index.php:604-606`), pero nunca se
+  ve (su contenedor tiene la clase `hidden`) y su `onclick` lleva comillas escapadas que no funcionan.
+  `hideImage()` en `assets/js/admin/generator.js` ya oculta la foto y su vista previa, y al guardar solo
+  se guardan las fotos visibles (`div.image_layout:visible`).
+- Cambio: mostrar ese botón en cada foto y arreglar el `onclick`. Al quitar una foto desaparece de los
+  ajustes y de la vista previa, y no se guarda.
+- No se puede quitar la última foto que queda (el botón se oculta cuando solo hay una).
+- Al pulsar "Añadir foto" después de quitar una, reaparece el primer hueco libre. Si fue uno del medio,
+  vuelve en esa posición. El orden de las fotos en el JSON es el orden en pantalla (importa en los 2x:
+  la primera mitad es la original y la segunda, la copia).
+- La validación de número par (2x) cuenta las fotos visibles al guardar.
 
 ### collage.json
 - El generador ya no lo escribe. Solo se puede abrir para "Guardar como nuevo".
