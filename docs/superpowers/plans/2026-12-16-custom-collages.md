@@ -395,7 +395,7 @@ Igual que la función actual para construir `configuration` (incluido `layout` c
 
 - [ ] **Step 3: Forzar "Duplicar" con nombres que empiezan con 2x**
 
-Función `syncDuplicateWithName()`, llamada en cada `input` de `collage_name` y al cargar la página. Si el nombre, pasado a minúsculas y sin espacios al principio, empieza con `2x`, marca `collage_duplicate` y lo desactiva (`disabled`). Si no, lo vuelve a activar sin cambiar si está marcado. Al enviar, `collage-duplicate` sale de `.prop('checked')`, que también funciona con la casilla desactivada.
+Función `syncDuplicateWithName()`, llamada en cada `input` de `collage_name` y al cargar la página. Si el nombre, pasado a minúsculas y sin espacios al principio, empieza con `2x`, marca `collage_duplicate` y lo desactiva (`disabled`). Si no, lo vuelve a activar y, si la marca la había puesto el nombre, la quita. Al enviar, `collage-duplicate` sale de `.prop('checked')`, que también funciona con la casilla desactivada.
 
 - [ ] **Step 4: Quitar fotos**
 

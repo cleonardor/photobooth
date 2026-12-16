@@ -54,13 +54,20 @@ function collageSlug(name) {
         .replace(/^-+|-+$/g, '');
 }
 
-// Names starting with "2x" are always 2x strips (photos duplicated)
+// Names starting with "2x" are always 2x strips (photos duplicated).
+// When the name stops starting with "2x", a check that the name forced is removed again.
+let duplicateForcedByName = false;
 function syncDuplicateWithName() {
     const name = collageSlug($('input[name=\'collage_name\']').val());
     const checkbox = $('input[type=\'checkbox\'][name=\'collage_duplicate\']');
     if (name.startsWith('2x')) {
         checkbox.prop('checked', true).prop('disabled', true);
+        duplicateForcedByName = true;
     } else {
+        if (duplicateForcedByName) {
+            checkbox.prop('checked', false);
+            duplicateForcedByName = false;
+        }
         checkbox.prop('disabled', false);
     }
     const label = checkbox.closest('.adminCheckbox');

@@ -58,7 +58,8 @@ Orientación:  ( Horizontal ▾ )
 - `id` = nombre pasado a minúsculas, sin acentos, con lo que no sea `a-z0-9` cambiado por `-`.
   Con "Duplicar" marcado: `2x-<id>`. Sin marcar: nunca empieza con `2x`.
 - Si el Nombre empieza con "2x" (p. ej. "2x4 Boda"), "Duplicar" queda forzado: la casilla se marca y
-  no se puede desmarcar mientras el nombre empiece así. El id es el slug tal cual (`2x4-boda`).
+  no se puede desmarcar mientras el nombre empiece así. Si después se quita el "2x" del nombre, la
+  casilla se desbloquea y se desmarca (si la marcó el usuario a mano con un nombre normal, no se toca). El id es el slug tal cual (`2x4-boda`).
 - El id siempre sale del Nombre y de la casilla "Duplicar": cambiar el **Nombre** de un collage ya
   guardado también cambia el nombre del archivo. Así el nombre que ve el usuario y el archivo
   siempre coinciden, y un choque de nombres se puede explicar con el nombre visible.
