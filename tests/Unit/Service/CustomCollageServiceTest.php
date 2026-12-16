@@ -138,4 +138,140 @@ final class CustomCollageServiceTest extends TestCase
     {
         return [['landscape', '../x'], ['landscape', 'a/b'], ['diagonal', 'a'], ['landscape', ''], ['landscape', 'A']];
     }
+
+    private function assertCollageError(string $key, callable $fn, ?array $context = null): void
+    {
+        try {
+            $fn();
+        } catch (CustomCollageException $e) {
+            $this->assertSame($key, $e->getTranslationKey());
+            if ($context !== null) {
+                $this->assertSame($context, $e->getContext());
+            }
+            return;
+        }
+        $this->fail('Expected CustomCollageException ' . $key);
+    }
+
+    private function layoutFile(string $orientation, string $id): string
+    {
+        return $this->dir . '/' . $orientation . '/' . $id . '.json';
+    }
+
+    public function testSaveNewWritesFileWithName(): void
+    {
+        $ref = $this->service()->save(['layout' => [[1], [2]]], 'Boda Ana', 'landscape', false);
+        $this->assertSame(['orientation' => 'landscape', 'id' => 'boda-ana'], $ref);
+        $this->assertSame('Boda Ana', $this->service()->load('landscape', 'boda-ana')['name']);
+    }
+
+    public function testSaveNewRejectsExistingNameAndReportsIt(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Boda Ana', 'landscape', false);
+        $this->assertCollageError(
+            'collage:generator:error_exists',
+            fn () => $this->service()->save(['layout' => [[1]]], 'boda  ana!', 'landscape', false),
+            ['name' => 'Boda Ana', 'orientation' => 'landscape']
+        );
+    }
+
+    public function testSameNameInOtherOrientationIsAllowed(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Boda Ana', 'landscape', false);
+        $this->service()->save(['layout' => [[1]]], 'Boda Ana', 'portrait', false);
+        $this->assertFileExists($this->layoutFile('landscape', 'boda-ana'));
+        $this->assertFileExists($this->layoutFile('portrait', 'boda-ana'));
+    }
+
+    public function testSaveExistingWithoutChangesOverwritesInPlace(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Boda Ana', 'landscape', false);
+        $ref = $this->service()->save(['layout' => [[9], [8]]], 'Boda Ana', 'landscape', false, 'landscape', 'boda-ana');
+        $this->assertSame(['orientation' => 'landscape', 'id' => 'boda-ana'], $ref);
+        $this->assertSame([[9], [8]], $this->service()->load('landscape', 'boda-ana')['layout']);
+    }
+
+    public function testRenameByNameMovesFile(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Boda Ana', 'landscape', false);
+        $ref = $this->service()->save(['layout' => [[1]]], 'Boda Ana y Luis', 'landscape', false, 'landscape', 'boda-ana');
+        $this->assertSame('boda-ana-y-luis', $ref['id']);
+        $this->assertFileExists($this->layoutFile('landscape', 'boda-ana-y-luis'));
+        $this->assertFileDoesNotExist($this->layoutFile('landscape', 'boda-ana'));
+    }
+
+    public function testToggleDuplicateRenamesFileBothWays(): void
+    {
+        $this->service()->save(['layout' => [[1], [2]]], 'Boda', 'landscape', false);
+        $ref = $this->service()->save(['layout' => [[1], [2]]], 'Boda', 'landscape', true, 'landscape', 'boda');
+        $this->assertSame('2x-boda', $ref['id']);
+        $this->assertFileDoesNotExist($this->layoutFile('landscape', 'boda'));
+
+        $ref = $this->service()->save(['layout' => [[1], [2]]], 'Boda', 'landscape', false, 'landscape', '2x-boda');
+        $this->assertSame('boda', $ref['id']);
+        $this->assertFileExists($this->layoutFile('landscape', 'boda'));
+        $this->assertFileDoesNotExist($this->layoutFile('landscape', '2x-boda'));
+    }
+
+    public function testChangeOrientationMovesFile(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Boda', 'landscape', false);
+        $ref = $this->service()->save(['layout' => [[1]]], 'Boda', 'portrait', false, 'landscape', 'boda');
+        $this->assertSame(['orientation' => 'portrait', 'id' => 'boda'], $ref);
+        $this->assertFileExists($this->layoutFile('portrait', 'boda'));
+        $this->assertFileDoesNotExist($this->layoutFile('landscape', 'boda'));
+    }
+
+    public function testRenameOntoAnotherCollageIsRejectedAndKeepsBoth(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Uno', 'landscape', false);
+        $this->service()->save(['layout' => [[2]]], 'Dos', 'landscape', false);
+        $this->assertCollageError(
+            'collage:generator:error_exists',
+            fn () => $this->service()->save(['layout' => [[1]]], 'Dos', 'landscape', false, 'landscape', 'uno'),
+            ['name' => 'Dos', 'orientation' => 'landscape']
+        );
+        $this->assertSame([[1]], $this->service()->load('landscape', 'uno')['layout']);
+        $this->assertSame([[2]], $this->service()->load('landscape', 'dos')['layout']);
+    }
+
+    public function testDuplicateWithOddImagesIsRejected(): void
+    {
+        $this->assertCollageError(
+            'collage:generator:error_odd_images',
+            fn () => $this->service()->save(['layout' => [[1], [2], [3]]], 'Tira', 'landscape', true)
+        );
+        $this->assertFileDoesNotExist($this->layoutFile('landscape', '2x-tira'));
+    }
+
+    public function testNameStartingWith2xForcesOddValidation(): void
+    {
+        $this->assertCollageError(
+            'collage:generator:error_odd_images',
+            fn () => $this->service()->save(['layout' => [[1], [2], [3]]], '2x Boda', 'landscape', false)
+        );
+    }
+
+    public function testEmptyNameIsRejected(): void
+    {
+        $this->assertCollageError(
+            'collage:generator:error_invalid_name',
+            fn () => $this->service()->save(['layout' => [[1]]], '   ', 'landscape', false)
+        );
+    }
+
+    public function testDeleteRemovesFile(): void
+    {
+        $this->service()->save(['layout' => [[1]]], 'Boda', 'landscape', false);
+        $this->service()->delete('landscape', 'boda');
+        $this->assertFileDoesNotExist($this->layoutFile('landscape', 'boda'));
+    }
+
+    public function testDeleteMissingThrowsNotFound(): void
+    {
+        $this->assertCollageError(
+            'collage:generator:error_not_found',
+            fn () => $this->service()->delete('landscape', 'nada')
+        );
+    }
 }

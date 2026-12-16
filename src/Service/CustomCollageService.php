@@ -88,4 +88,70 @@ final class CustomCollageService
 
         return $data;
     }
+
+    /**
+     * Saves a collage. With an original (orientation + id) it is overwritten, or
+     * moved when the name, the duplicate option or the orientation changed.
+     *
+     * @return array{orientation: string, id: string}
+     */
+    public function save(
+        array $collage,
+        string $name,
+        string $orientation,
+        bool $duplicate,
+        ?string $originalOrientation = null,
+        ?string $originalId = null
+    ): array {
+        $name = trim($name);
+        if ($name === '') {
+            throw new CustomCollageException('collage:generator:error_invalid_name');
+        }
+        $duplicate = $duplicate || self::forcesDuplicate($name);
+        $layout = $collage['layout'] ?? [];
+        if ($duplicate && (!is_array($layout) || count($layout) === 0 || count($layout) % 2 !== 0)) {
+            throw new CustomCollageException('collage:generator:error_odd_images');
+        }
+
+        $id = self::buildId($name, $duplicate);
+        $target = $this->path($orientation, $id);
+        $original = null;
+        if ($originalId !== null) {
+            $original = $this->path((string) $originalOrientation, $originalId);
+            if (!is_file($original)) {
+                throw new CustomCollageException('collage:generator:error_not_found');
+            }
+        }
+
+        if (is_file($target) && $target !== $original) {
+            $existing = json_decode((string) file_get_contents($target), true);
+            $existingName = is_array($existing) && !empty($existing['name']) && is_string($existing['name']) ? $existing['name'] : $id;
+            throw new CustomCollageException('collage:generator:error_exists', ['name' => $existingName, 'orientation' => $orientation]);
+        }
+
+        $directory = dirname($target);
+        if (!is_dir($directory)) {
+            @mkdir($directory, 0775, true);
+        }
+        $collage['name'] = $name;
+        $json = json_encode($collage, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
+        if ($json === false || @file_put_contents($target, $json) === false) {
+            throw new CustomCollageException('collage:generator:configuration_saving_error');
+        }
+
+        if ($original !== null && $original !== $target) {
+            unlink($original);
+        }
+
+        return ['orientation' => $orientation, 'id' => $id];
+    }
+
+    public function delete(string $orientation, string $id): void
+    {
+        $path = $this->path($orientation, $id);
+        if (!is_file($path)) {
+            throw new CustomCollageException('collage:generator:error_not_found');
+        }
+        unlink($path);
+    }
 }
