@@ -32,22 +32,18 @@ final class CustomCollageService
         return trim($slug, '-');
     }
 
-    public static function forcesDuplicate(string $name): bool
-    {
-        return str_starts_with(self::slugify($name), '2x');
-    }
-
     public static function buildId(string $name, bool $duplicate): string
     {
         $slug = self::slugify($name);
         if ($slug === '') {
             throw new CustomCollageException('collage:generator:error_invalid_name');
         }
-        if (str_starts_with($slug, '2x') || !$duplicate) {
-            return $slug;
+        // The "2x" prefix of the id marks a 2x strip, so only the duplicate option may add it
+        if (str_starts_with($slug, '2x')) {
+            throw new CustomCollageException('collage:generator:error_name_2x');
         }
 
-        return '2x-' . $slug;
+        return $duplicate ? '2x-' . $slug : $slug;
     }
 
     public function path(string $orientation, string $id): string
@@ -112,13 +108,12 @@ final class CustomCollageService
         if ($name === '') {
             throw new CustomCollageException('collage:generator:error_invalid_name');
         }
-        $duplicate = $duplicate || self::forcesDuplicate($name);
+        $id = self::buildId($name, $duplicate);
         $layout = $collage['layout'] ?? [];
         if ($duplicate && (!is_array($layout) || count($layout) === 0 || count($layout) % 2 !== 0)) {
             throw new CustomCollageException('collage:generator:error_odd_images');
         }
 
-        $id = self::buildId($name, $duplicate);
         $target = $this->path($orientation, $id);
         $original = null;
         if ($originalId !== null) {

@@ -377,6 +377,9 @@ $font_styles .= '</style>';
                                         ],
                                         'collage:generator:name'
                                     ) ?>
+                                    <div id="collage_name_error" class="hidden text-sm text-red-600 mt-1">
+                                        <?= htmlspecialchars($languageService->translate('collage:generator:error_name_2x'), ENT_QUOTES) ?>
+                                    </div>
                                 </div>
                                 <div class="flex flex-col">
                                     <?= AdminInput::renderSelect(
@@ -891,6 +894,7 @@ for ($i = 0; $i < count($demoImages); $i++) {
         <form id="configuration_form" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES); ?>" method="POST" enctype="multipart/form-data" class="hidden"
             data-error-name="<?= htmlspecialchars($languageService->translate('collage:generator:error_invalid_name'), ENT_QUOTES) ?>"
             data-error-odd="<?= htmlspecialchars($languageService->translate('collage:generator:error_odd_images'), ENT_QUOTES) ?>"
+            data-error-name2x="<?= htmlspecialchars($languageService->translate('collage:generator:error_name_2x'), ENT_QUOTES) ?>"
             data-confirm-delete="<?= htmlspecialchars($languageService->translate('collage:generator:confirm_delete'), ENT_QUOTES) ?>"
             data-can-save="<?= $canSaveInPlace ? '1' : '' ?>">
             <input type="hidden" name="action" value="" />

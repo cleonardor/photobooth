@@ -102,6 +102,7 @@
   "collage:generator:error_invalid_name": "Enter a name with letters or numbers",
   "collage:generator:error_invalid_request": "Invalid request",
   "collage:generator:error_move_active": "This collage is active in Admin; choose another layout before changing its orientation",
+  "collage:generator:error_name_2x": "The name can't start with \"2x\"; for 2x strips use the \"Duplicate photos\" option",
   "collage:generator:error_not_found": "Collage not found",
   "collage:generator:error_odd_images": "A 2x strip needs an even number of photos",
   "collage:generator:error_template_exists": "There is already a built-in layout \"%name%\" with this name; choose another name",

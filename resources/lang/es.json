@@ -77,6 +77,7 @@
   "collage:generator:error_invalid_name": "Escribe un nombre con letras o números",
   "collage:generator:error_invalid_request": "Petición no válida",
   "collage:generator:error_move_active": "Este collage está activo en Admin; elige otro layout antes de cambiar su orientación",
+  "collage:generator:error_name_2x": "El nombre no puede empezar con «2x»; para tiras 2x usa la opción «Duplicar fotos»",
   "collage:generator:error_not_found": "No se encontró el collage",
   "collage:generator:error_odd_images": "Una tira 2x necesita un número par de fotos",
   "collage:generator:error_template_exists": "Ya existe un layout de serie «%name%» con ese nombre; elige otro nombre",

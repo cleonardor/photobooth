@@ -74,17 +74,22 @@ final class CustomCollageServiceTest extends TestCase
         return [
             ['Boda Ana', false, 'boda-ana'],
             ['Boda Ana', true, '2x-boda-ana'],
-            ['2x4 Boda', true, '2x4-boda'],
-            ['2x4 Boda', false, '2x4-boda'],
-            ['2x Boda', true, '2x-boda'],
+            ['Boda 2x', false, 'boda-2x'],
+            ['Boda 2x', true, '2x-boda-2x'],
         ];
     }
 
-    public function testForcesDuplicate(): void
+    #[DataProvider('name2xProvider')]
+    public function testBuildIdRejectsNamesStartingWith2x(string $name, bool $duplicate): void
     {
-        $this->assertTrue(CustomCollageService::forcesDuplicate('2x4 Boda'));
-        $this->assertTrue(CustomCollageService::forcesDuplicate('2X Boda'));
-        $this->assertFalse(CustomCollageService::forcesDuplicate('Boda 2x'));
+        $this->expectException(CustomCollageException::class);
+        $this->expectExceptionMessage('collage:generator:error_name_2x');
+        CustomCollageService::buildId($name, $duplicate);
+    }
+
+    public static function name2xProvider(): array
+    {
+        return [['2x4 Boda', false], ['2x4 Boda', true], ['2X Boda', true], ['2×4 Boda', false], ['  2x', false]];
     }
 
     public function testBuildIdRejectsEmptySlug(): void
@@ -244,12 +249,13 @@ final class CustomCollageServiceTest extends TestCase
         $this->assertFileDoesNotExist($this->layoutFile('landscape', '2x-tira'));
     }
 
-    public function testNameStartingWith2xForcesOddValidation(): void
+    public function testSaveRejectsNameStartingWith2x(): void
     {
         $this->assertCollageError(
-            'collage:generator:error_odd_images',
-            fn () => $this->service()->save(['layout' => [[1], [2], [3]]], '2x Boda', 'landscape', false)
+            'collage:generator:error_name_2x',
+            fn () => $this->service()->save(['layout' => [[1], [2]]], '2x Boda', 'landscape', true)
         );
+        $this->assertSame([], $this->service()->list());
     }
 
     public function testEmptyNameIsRejected(): void
@@ -332,28 +338,28 @@ final class CustomCollageServiceTest extends TestCase
     {
         $templates = $this->dir . '/templates';
         @mkdir($templates . '/landscape', 0775, true);
-        file_put_contents($templates . '/landscape/2x4-1.json', '{"name":"2x4 Layout (Option 1)","layout":[]}');
+        file_put_contents($templates . '/landscape/2x-boda.json', '{"name":"Boda de serie","layout":[]}');
         $service = new CustomCollageService($this->dir . '/layouts', $templates);
 
         $this->assertCollageError(
             'collage:generator:error_template_exists',
-            fn () => $service->save(['layout' => [[1], [2]]], '2x4 1', 'landscape', true),
-            ['name' => '2x4 Layout (Option 1)']
+            fn () => $service->save(['layout' => [[1], [2]]], 'Boda', 'landscape', true),
+            ['name' => 'Boda de serie']
         );
-        $this->assertFileDoesNotExist($this->dir . '/layouts/landscape/2x4-1.json');
+        $this->assertFileDoesNotExist($this->dir . '/layouts/landscape/2x-boda.json');
     }
 
     public function testSaveRejectsTemplateInRootFolder(): void
     {
         $templates = $this->dir . '/templates';
         @mkdir($templates, 0775, true);
-        file_put_contents($templates . '/2x3-1.json', '{"layout":[]}');
+        file_put_contents($templates . '/boda.json', '{"layout":[]}');
         $service = new CustomCollageService($this->dir . '/layouts', $templates);
 
         $this->assertCollageError(
             'collage:generator:error_template_exists',
-            fn () => $service->save(['layout' => [[1], [2]]], '2x3 1', 'portrait', true),
-            ['name' => '2x3-1']
+            fn () => $service->save(['layout' => [[1], [2]]], 'Boda', 'portrait', false),
+            ['name' => 'boda']
         );
     }
 
@@ -361,13 +367,13 @@ final class CustomCollageServiceTest extends TestCase
     {
         $templates = $this->dir . '/templates';
         @mkdir($templates . '/landscape', 0775, true);
-        file_put_contents($templates . '/landscape/2x4-1.json', '{"layout":[]}');
+        file_put_contents($templates . '/landscape/boda.json', '{"layout":[]}');
         $service = new CustomCollageService($this->dir . '/layouts', $templates);
 
         $this->assertCollageError(
             'collage:generator:error_template_exists',
-            fn () => $service->save(['layout' => [[1], [2]]], '2x4 1', 'portrait', true),
-            ['name' => '2x4-1']
+            fn () => $service->save(['layout' => [[1], [2]]], 'Boda', 'portrait', false),
+            ['name' => 'boda']
         );
     }
 

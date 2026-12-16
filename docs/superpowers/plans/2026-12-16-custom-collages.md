@@ -15,7 +15,7 @@
 - No modificar `src/Collage.php`, `api/getCollageLayouts.php` ni `template/collage/`.
 - Ruta de guardado: `private/collage/layouts/<orientation>/<id>.json`, `orientation` ∈ `landscape|portrait`.
 - `id` = slug del Nombre (`a-z0-9` y `-`). Con "Duplicar": empieza con `2x`. Sin "Duplicar": nunca empieza con `2x`.
-- Si el slug del Nombre empieza con `2x`, "Duplicar" queda forzado: la casilla se marca y se bloquea en el navegador, y el servidor lo trata como 2x (con la validación de número par).
+- **Cambio posterior (16 dic):** el Nombre no puede empezar con `2x` (aviso bajo el campo, guardar desactivado, `error_name_2x` en el servidor); solo la casilla "Duplicar" añade `2x-`. Lo que este plan dice sobre forzar la casilla con nombres `2x` quedó reemplazado.
 - El campo `name` del JSON guarda el Nombre tal como lo escribió el usuario.
 - El generador no vuelve a escribir `private/collage.json`. Solo se puede abrir para "Guardar como nuevo".
 - Textos nuevos en `resources/lang/en.json` y `resources/lang/es.json`, con prefijo `collage:generator:`.

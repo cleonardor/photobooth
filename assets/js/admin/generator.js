@@ -7,17 +7,16 @@ $(function () {
         changeGeneralSetting();
     }
     updateRemoveButtons();
-    syncDuplicateWithName();
-    const canSave = $('#configuration_form').data('can-save') === 1;
-    $('#saveCollage').prop('disabled', !canSave).toggleClass('opacity-50', !canSave);
-    $('#deleteCollage').prop('disabled', !canSave).toggleClass('opacity-50', !canSave);
+    const canDelete = $('#configuration_form').data('can-save') === 1;
+    $('#deleteCollage').prop('disabled', !canDelete).toggleClass('opacity-50', !canDelete);
+    validateCollageName();
 });
 
 // triggers
 $(window).on('resize', changeGeneralSetting);
 $('[data-trigger=\'general\']').change(changeGeneralSetting);
 $('[data-trigger=\'image\']').change(handleInputUpdate);
-$('input[name=\'collage_name\']').on('input', syncDuplicateWithName);
+$('input[name=\'collage_name\']').on('input', validateCollageName);
 $('#loadCollage').click(function () {
     const ref = $('#collage_list').val();
     if (ref) {
@@ -54,25 +53,20 @@ function collageSlug(name) {
         .replace(/^-+|-+$/g, '');
 }
 
-// Names starting with "2x" are always 2x strips (photos duplicated).
-// When the name stops starting with "2x", a check that the name forced is removed again.
-let duplicateForcedByName = false;
-function syncDuplicateWithName() {
-    const name = collageSlug($('input[name=\'collage_name\']').val());
-    const checkbox = $('input[type=\'checkbox\'][name=\'collage_duplicate\']');
-    if (name.startsWith('2x')) {
-        checkbox.prop('checked', true).prop('disabled', true);
-        duplicateForcedByName = true;
-    } else {
-        if (duplicateForcedByName) {
-            checkbox.prop('checked', false);
-            duplicateForcedByName = false;
-        }
-        checkbox.prop('disabled', false);
-    }
-    const label = checkbox.closest('.adminCheckbox');
-    label.find('.adminCheckbox-true').toggleClass('hidden', !checkbox.prop('checked'));
-    label.find('.adminCheckbox-false').toggleClass('hidden', checkbox.prop('checked'));
+// The "2x" prefix of the file name marks a 2x strip, so names can't start with "2x":
+// only the "Duplicate photos" option decides it
+function collageNameStartsWith2x() {
+    return collageSlug($('input[name=\'collage_name\']').val()).startsWith('2x');
+}
+
+function validateCollageName() {
+    const invalid = collageNameStartsWith2x();
+    const canSave = $('#configuration_form').data('can-save') === 1;
+    $('#collage_name_error').toggleClass('hidden', !invalid);
+    $('#saveCollageAsNew').prop('disabled', invalid).toggleClass('opacity-50', invalid);
+    $('#saveCollage')
+        .prop('disabled', invalid || !canSave)
+        .toggleClass('opacity-50', invalid || !canSave);
 }
 
 // The remove button is hidden when only one photo is left
@@ -515,6 +509,10 @@ function saveConfiguration(action) {
     const duplicate = $('input[type=\'checkbox\'][name=\'collage_duplicate\']').prop('checked');
     if (name === '') {
         showGeneratorError(form.data('error-name'));
+        return;
+    }
+    if (collageNameStartsWith2x()) {
+        showGeneratorError(form.data('error-name2x'));
         return;
     }
     let configuration = {
