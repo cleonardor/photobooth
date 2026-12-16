@@ -1,7 +1,10 @@
 <?php
 require_once __DIR__ . '/../admin_boot.php';
 
+use Photobooth\Collage;
+use Photobooth\Exception\CustomCollageException;
 use Photobooth\Service\ConfigurationService;
+use Photobooth\Service\CustomCollageService;
 use Photobooth\Service\ApplicationService;
 use Photobooth\Service\LanguageService;
 use Photobooth\Utility\AdminInput;
@@ -12,79 +15,162 @@ use Photobooth\Service\AssetService;
 
 $configurationService = ConfigurationService::getInstance();
 
-$error = false;
-$success = false;
-$warning = false;
 $languageService = LanguageService::getInstance();
 $pageTitle = 'Collage generator - ' . ApplicationService::getInstance()->getTitle();
-include PathUtility::getAbsolutePath('admin/components/head.admin.php');
-include PathUtility::getAbsolutePath('admin/helper/index.php');
 
-$collageConfigFilePath = PathUtility::getAbsolutePath('private/collage.json');
+$customCollageService = new CustomCollageService(PathUtility::getAbsolutePath('private/collage/layouts'));
+$legacyCollagePath = PathUtility::getAbsolutePath('private/collage.json');
+$hasLegacyCollage = is_file($legacyCollagePath);
+$errorMessage = '';
+$infoMessage = '';
+
 $collageJson = '';
-$permitSubmit = true;
-$enableWriteMessage = '';
 $startPreloaded = false;
-if (file_exists($collageConfigFilePath)) {
-    $collageJson = json_decode((string)file_get_contents($collageConfigFilePath), true);
-    if (!is_writable($collageConfigFilePath)) {
-        $permitSubmit = false;
-        $enableWriteMessage = $languageService->translate('collage:generator:please_enable_write');
+$loadedRef = '';
+$collageName = '';
+$collageOrientation = (string) $config['collage']['orientation'];
+$collageDuplicate = false;
+
+$translateCollageError = function (CustomCollageException $exception) use ($languageService): string {
+    $context = $exception->getContext();
+    $replacements = [];
+    if (isset($context['name'])) {
+        $replacements['%name%'] = (string) $context['name'];
     }
-}
+    if (isset($context['orientation'])) {
+        $replacements['%orientation%'] = $languageService->translate('collage:generator:orientation_' . $context['orientation']);
+    }
+
+    return strtr($languageService->translate($exception->getTranslationKey()), $replacements);
+};
+
+$parseRef = function (string $ref): array {
+    $parts = explode('/', $ref, 2);
+    if (count($parts) !== 2) {
+        throw new CustomCollageException('collage:generator:error_invalid_request');
+    }
+
+    return ['orientation' => $parts[0], 'id' => $parts[1]];
+};
+
+$saveAdminConfig = function (array $newConfig) use ($configurationService, &$config): void {
+    if ($newConfig !== $config) {
+        $configurationService->update($newConfig);
+        $config = $newConfig;
+    }
+};
 
 $demoImages = ImageUtility::getDemoImages(8);
 
-$newConfiguration = '';
-if (isset($_POST['new-configuration'])) {
-    $newConfiguration = $_POST['new-configuration'];
-    $newConfig = $config;
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
+    $action = (string) $_POST['action'];
+    $originalRef = (string) ($_POST['original-ref'] ?? '');
+    try {
+        if ($action === 'delete') {
+            $ref = $parseRef($originalRef);
+            if (CustomCollageService::isActive($config['collage'], $ref['orientation'], $ref['id'])) {
+                throw new CustomCollageException('collage:generator:error_delete_active');
+            }
+            $customCollageService->delete($ref['orientation'], $ref['id']);
+            $newConfig = $config;
+            $newConfig['collage'] = CustomCollageService::removeFromConfig($newConfig['collage'], $ref['id']);
+            $saveAdminConfig($newConfig);
+            header('Location: ' . $_SERVER['PHP_SELF'] . '?deleted=1', true, 303);
+            exit();
+        }
 
-    $fp = fopen($collageConfigFilePath, 'w');
-    if ($fp) {
-        fwrite($fp, $newConfiguration);
-        fclose($fp);
-        if ($config['collage']['layout'] === 'collage.json') {
-            $collageJson = json_decode($newConfiguration);
+        if ($action !== 'save' && $action !== 'save_as') {
+            throw new CustomCollageException('collage:generator:error_invalid_request');
+        }
+
+        // Keep what the user sent so the form is not lost on error
+        $collageName = (string) ($_POST['collage-name'] ?? '');
+        $collageOrientation = (string) ($_POST['collage-orientation'] ?? '');
+        $collageDuplicate = ($_POST['collage-duplicate'] ?? '0') === '1';
+        $posted = json_decode((string) ($_POST['new-configuration'] ?? ''), true);
+        if (is_array($posted)) {
+            $collageJson = $posted;
             $startPreloaded = true;
-            $arrayCollageJson = (array) $collageJson;
+        }
 
-            if (array_key_exists('layout', $arrayCollageJson)) {
-                $newConfig['collage']['limit'] = count($arrayCollageJson['layout']);
-            } else {
-                $newConfig['collage']['limit'] = count($arrayCollageJson);
+        $original = null;
+        if ($action === 'save') {
+            if ($originalRef === '' || $originalRef === 'legacy') {
+                throw new CustomCollageException('collage:generator:error_invalid_request');
             }
-            if (array_key_exists('placeholder', $arrayCollageJson)) {
-                $newConfig['collage']['placeholder'] = $arrayCollageJson['placeholder'];
-            }
-            if (array_key_exists('placeholderposition', $arrayCollageJson)) {
-                $newConfig['collage']['placeholderposition'] = $arrayCollageJson['placeholderposition'];
-            }
-            if (array_key_exists('placeholderpath', $arrayCollageJson)) {
-                $newConfig['collage']['placeholderpath'] = $arrayCollageJson['placeholderpath'];
-            }
-            // If there is a collage placeholder whithin the correct range (0 < placeholderposition <= collage limit), we need to decrease the collage limit by 1
-            if ($newConfig['collage']['placeholder']) {
-                $collagePlaceholderPosition = (int) $newConfig['collage']['placeholderposition'];
-                if ($collagePlaceholderPosition > 0 && $collagePlaceholderPosition <= $newConfig['collage']['limit']) {
-                    $newConfig['collage']['limit'] = $newConfig['collage']['limit'] - 1;
-                } else {
-                    $newConfig['collage']['placeholder'] = false;
-                    $warning = true;
-                }
-            }
-            try {
-                $configurationService->update($newConfig);
-            } catch (\Exception $exception) {
-                $warning = true;
+            $original = $parseRef($originalRef);
+            $loadedRef = $originalRef;
+        }
+        if (!is_array($posted)) {
+            throw new CustomCollageException('collage:generator:error_invalid_request');
+        }
+
+        $saved = $customCollageService->save(
+            $posted,
+            $collageName,
+            $collageOrientation,
+            $collageDuplicate,
+            $original['orientation'] ?? null,
+            $original['id'] ?? null
+        );
+
+        $newConfig = $config;
+        if ($original !== null && $original['id'] !== $saved['id']) {
+            $newConfig['collage'] = CustomCollageService::renameInConfig($newConfig['collage'], $original['id'], $saved['id']);
+        }
+        if ($newConfig['collage']['enabled'] && CustomCollageService::isActive($newConfig['collage'], $saved['orientation'], $saved['id'])) {
+            $limitData = Collage::calculateLimit($newConfig['collage']);
+            $newConfig['collage']['limit'] = $limitData['limit'];
+            $newConfig['collage']['placeholder'] = $limitData['placeholderEnabled'];
+            if ($newConfig['collage']['limit'] < 1) {
+                $newConfig['collage']['enabled'] = false;
             }
         }
-    } else {
-        $error = true;
-    }
+        $saveAdminConfig($newConfig);
 
-    $success = !($error || $warning);
+        header('Location: ' . $_SERVER['PHP_SELF'] . '?layout=' . rawurlencode($saved['orientation'] . '/' . $saved['id']) . '&saved=1', true, 303);
+        exit();
+    } catch (CustomCollageException $exception) {
+        $errorMessage = $translateCollageError($exception);
+    } catch (\Exception $exception) {
+        $errorMessage = $languageService->translate('collage:generator:configuration_saving_error');
+    }
+} elseif (isset($_GET['layout']) && $_GET['layout'] !== '') {
+    $requestedRef = (string) $_GET['layout'];
+    try {
+        if ($requestedRef === 'legacy') {
+            $legacy = $hasLegacyCollage ? json_decode((string) file_get_contents($legacyCollagePath), true) : null;
+            if (!is_array($legacy)) {
+                throw new CustomCollageException('collage:generator:error_not_found');
+            }
+            $collageJson = $legacy;
+            $collageName = isset($legacy['name']) && is_string($legacy['name']) ? $legacy['name'] : '';
+        } else {
+            $ref = $parseRef($requestedRef);
+            $collageJson = $customCollageService->load($ref['orientation'], $ref['id']);
+            $collageName = isset($collageJson['name']) && is_string($collageJson['name']) ? $collageJson['name'] : $ref['id'];
+            $collageOrientation = $ref['orientation'];
+            $collageDuplicate = str_starts_with($ref['id'], '2x');
+        }
+        $loadedRef = $requestedRef;
+        $startPreloaded = true;
+    } catch (CustomCollageException $exception) {
+        $errorMessage = $translateCollageError($exception);
+        $collageJson = '';
+    }
 }
+
+if (isset($_GET['saved'])) {
+    $infoMessage = $languageService->translate('collage:generator:configuration_saved');
+} elseif (isset($_GET['deleted'])) {
+    $infoMessage = $languageService->translate('collage:generator:collage_deleted');
+}
+
+$savedCollages = $customCollageService->list();
+$canSaveInPlace = $loadedRef !== '' && $loadedRef !== 'legacy';
+
+include PathUtility::getAbsolutePath('admin/components/head.admin.php');
+include PathUtility::getAbsolutePath('admin/helper/index.php');
 
 $font_paths = [
     PathUtility::getAbsolutePath('resources/fonts'),
@@ -235,19 +321,79 @@ $font_styles .= '</style>';
             <div class="result_section mt-4 w-full flex gap-4 flex-col md:flex-row">
                 <div class="result_positions md:max-h-[75vh] p-2 md:p-4 overflow-y-auto overflow-x-hidden flex-1">
                     <div class="general_settings">
-                        <input id="current_config" type="hidden" value='<?= json_encode($collageJson) ?>' />
-                        <input id="can_submit" type="hidden" value='<?= $permitSubmit ?>' />
-                        <input id="start_preloaded" type="hidden" value='<?= $startPreloaded ?>' />
-                        <?php if ($enableWriteMessage !== '') { ?>
-                            <input id='enable_write_message' type='hidden' value='<?= $enableWriteMessage ?>' />
-                        <?php } ?>
-                        <?php if ($collageJson !== '') { ?>
-                            <div class="w-full flex flex-col gap-2 mb-4 md:mb-8">
-                                <div>
-                                    <?= AdminInput::renderCta('collage:generator:load_current_configuration', 'loadCurrentConfiguration') ?>
+                        <input id="current_config" type="hidden" value="<?= htmlspecialchars((string) json_encode($collageJson), ENT_QUOTES) ?>" />
+                        <input id="start_preloaded" type="hidden" value="<?= $startPreloaded ? '1' : '' ?>" />
+                        <input id="loaded_ref" type="hidden" value="<?= htmlspecialchars($loadedRef, ENT_QUOTES) ?>" />
+                        <div class="w-full flex flex-col gap-4 mb-4 md:mb-8">
+                            <div>
+                                <span class="w-full flex flex-col text-xl font-bold text-brand-1 mb-2">
+                                    <?= $languageService->translate('collage:generator:saved_collages') ?>
+                                </span>
+                                <select id="collage_list" class="w-full h-10 border-2 border-solid border-gray-300 focus:border-brand-1 rounded-md px-2">
+                                    <option value=""></option>
+                                    <?php foreach (CustomCollageService::ORIENTATIONS as $listOrientation) {
+                                        $entries = array_filter($savedCollages, fn (array $entry): bool => $entry['orientation'] === $listOrientation);
+                                        if (count($entries) === 0) {
+                                            continue;
+                                        } ?>
+                                        <optgroup label="<?= htmlspecialchars($languageService->translate('collage:generator:orientation_' . $listOrientation), ENT_QUOTES) ?>">
+                                            <?php foreach ($entries as $entry) {
+                                                $entryRef = $entry['orientation'] . '/' . $entry['id']; ?>
+                                                <option value="<?= htmlspecialchars($entryRef, ENT_QUOTES) ?>"<?= $entryRef === $loadedRef ? ' selected="selected"' : '' ?>><?= htmlspecialchars($entry['name'], ENT_QUOTES) ?></option>
+                                            <?php } ?>
+                                        </optgroup>
+                                    <?php } ?>
+                                    <?php if ($hasLegacyCollage) { ?>
+                                        <option value="legacy"<?= $loadedRef === 'legacy' ? ' selected="selected"' : '' ?>><?= htmlspecialchars($languageService->translate('collage:generator:legacy'), ENT_QUOTES) ?></option>
+                                    <?php } ?>
+                                </select>
+                            </div>
+                            <div class="grid gap-2 grid-cols-3">
+                                <?= AdminInput::renderCta('collage:generator:load', 'loadCollage') ?>
+                                <?= AdminInput::renderCta('collage:generator:new', 'newCollage') ?>
+                                <?= AdminInput::renderCta('collage:generator:delete', 'deleteCollage') ?>
+                            </div>
+                            <div class="grid gap-2 grid-cols-[repeat(auto-fit,_minmax(150px,_1fr))]">
+                                <div class="col-span-2 flex flex-col">
+                                    <?= AdminInput::renderInput(
+                                        [
+                                            'type' => 'text',
+                                            'name' => 'collage_name',
+                                            'value' => htmlspecialchars($collageName, ENT_QUOTES),
+                                            'placeholder' => htmlspecialchars($languageService->translate('collage:generator:name'), ENT_QUOTES),
+                                        ],
+                                        'collage:generator:name'
+                                    ) ?>
+                                </div>
+                                <div class="flex flex-col">
+                                    <?= AdminInput::renderSelect(
+                                        [
+                                            'type' => 'select',
+                                            'name' => 'collage_orientation',
+                                            'value' => $collageOrientation,
+                                            'options' => [
+                                                'landscape' => $languageService->translate('collage:generator:orientation_landscape'),
+                                                'portrait' => $languageService->translate('collage:generator:orientation_portrait'),
+                                            ],
+                                        ],
+                                        'collage:generator:orientation'
+                                    ) ?>
+                                </div>
+                                <div class="flex flex-col">
+                                    <?= AdminInput::renderCheckbox(
+                                        [
+                                            'name' => 'collage_duplicate',
+                                            'value' => $collageDuplicate ? 'true' : 'false',
+                                        ],
+                                        'collage:generator:duplicate'
+                                    ) ?>
                                 </div>
                             </div>
-                        <?php } ?>
+                            <div class="grid gap-2 grid-cols-2">
+                                <?= AdminInput::renderCta('collage:generator:save', 'saveCollage') ?>
+                                <?= AdminInput::renderCta('collage:generator:save_as_new', 'saveCollageAsNew') ?>
+                            </div>
+                        </div>
                         <div class="grid gap-2">
                         <div>
                             <span class="w-full flex flex-col text-xl font-bold text-brand-1 mb-2">
@@ -601,8 +747,8 @@ AdminInput::renderColor(
                             $computed_classes = 'image_layout relative p-3 md:p-5 grid grid-cols-[repeat(auto-fit,_minmax(100px,_1fr))] gap-2 bg-cover bg-center min-w-72 h-fit ' . $hidden_class;
                             ?>
                             <div data-picture="picture-<?=$i?>" style="<?=$computed_style?>" class="<?=$computed_classes?>">
-                                <div class="absolute top-1 right-1 z-10 hidden">
-                                    <button class="bg-white p-1 rounded-md" onclick="hideImage(\'picture-<?=$i?>\')"><i class="fa fa-minus fa-lg"></i></button>
+                                <div class="remove-image absolute top-1 right-1 z-10">
+                                    <button type="button" class="bg-white p-1 rounded-md" onclick="hideImage('picture-<?=$i?>')"><i class="fa fa-minus fa-lg"></i></button>
                                 </div>
                                 <div>
                                     <?=
@@ -726,11 +872,20 @@ for ($i = 0; $i < count($demoImages); $i++) {
                 </div>
             </div>
         </div>
-        <button onclick="saveConfiguration()" class="absolute left-[50%] translate-x-[-50%] bottom-[-30px] w-20 h-20 rounded-full bg-blue-300 flex flex-row items-center justify-center">
+        <button type="button" onclick="saveConfiguration(document.getElementById('loaded_ref').value !== '' && document.getElementById('loaded_ref').value !== 'legacy' ? 'save' : 'save_as')" class="absolute left-[50%] translate-x-[-50%] bottom-[-30px] w-20 h-20 rounded-full bg-blue-300 flex flex-row items-center justify-center">
             <i class="fa fa-save fa-2xl"></i>
         </button>
-        <form id="configuration_form" action="<?php echo $_SERVER['PHP_SELF']; ?>" method="POST" enctype="multipart/form-data" class="hidden">
+        <form id="configuration_form" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES); ?>" method="POST" enctype="multipart/form-data" class="hidden"
+            data-error-name="<?= htmlspecialchars($languageService->translate('collage:generator:error_invalid_name'), ENT_QUOTES) ?>"
+            data-error-odd="<?= htmlspecialchars($languageService->translate('collage:generator:error_odd_images'), ENT_QUOTES) ?>"
+            data-confirm-delete="<?= htmlspecialchars($languageService->translate('collage:generator:confirm_delete'), ENT_QUOTES) ?>"
+            data-can-save="<?= $canSaveInPlace ? '1' : '' ?>">
+            <input type="hidden" name="action" value="" />
             <input type="hidden" name="new-configuration" value="" />
+            <input type="hidden" name="collage-name" value="" />
+            <input type="hidden" name="collage-orientation" value="" />
+            <input type="hidden" name="collage-duplicate" value="" />
+            <input type="hidden" name="original-ref" value="" />
         </form>
     </div>
     <div class="w-full max-w-xl my-12 border-b border-solid border-white border-opacity-20"></div>
@@ -755,14 +910,11 @@ $assetService = AssetService::getInstance();
 include PathUtility::getAbsolutePath('admin/components/footer.scripts.php');
 echo '<script src="' . $assetService->getUrl('resources/js/admin/generator.js') . '"></script>';
 
-if ($success) {
-    echo '<script>setTimeout(function(){openToast("' . $languageService->translate('collage:generator:configuration_saved') . '")},500);</script>';
+if ($infoMessage !== '') {
+    echo '<script>setTimeout(function(){openToast(' . json_encode($infoMessage) . ')},500);</script>';
 }
-if ($error !== false) {
-    echo '<script>setTimeout(function(){openToast("' . $languageService->translate('collage:generator:configuration_saving_error') . '", "isError", 5000)},500);</script>';
-}
-if ($warning) {
-    echo '<script>setTimeout(function(){openToast("' . $languageService->translate('collage:generator:save_config_manually') . '", "isWarning", 5000)},500);</script>';
+if ($errorMessage !== '') {
+    echo '<script>setTimeout(function(){openToast(' . json_encode($errorMessage) . ', "isError", 6000)},500);</script>';
 }
 
 include PathUtility::getAbsolutePath('admin/components/footer.admin.php');
