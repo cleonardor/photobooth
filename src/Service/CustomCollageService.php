@@ -146,6 +146,47 @@ final class CustomCollageService
         return ['orientation' => $orientation, 'id' => $id];
     }
 
+    private static function sameLayout(mixed $value, string $id): bool
+    {
+        return is_string($value) && ($value === $id || $value === $id . '.json');
+    }
+
+    /**
+     * Points the admin collage config (layout, layouts_enabled) at a renamed collage.
+     */
+    public static function renameInConfig(array $collageConfig, string $oldId, string $newId): array
+    {
+        if (self::sameLayout($collageConfig['layout'] ?? null, $oldId)) {
+            $collageConfig['layout'] = $newId;
+        }
+        if (isset($collageConfig['layouts_enabled']) && is_array($collageConfig['layouts_enabled'])) {
+            $collageConfig['layouts_enabled'] = array_map(
+                static fn ($layout) => self::sameLayout($layout, $oldId) ? $newId : $layout,
+                $collageConfig['layouts_enabled']
+            );
+        }
+
+        return $collageConfig;
+    }
+
+    public static function removeFromConfig(array $collageConfig, string $id): array
+    {
+        if (isset($collageConfig['layouts_enabled']) && is_array($collageConfig['layouts_enabled'])) {
+            $collageConfig['layouts_enabled'] = array_values(array_filter(
+                $collageConfig['layouts_enabled'],
+                static fn ($layout) => !self::sameLayout($layout, $id)
+            ));
+        }
+
+        return $collageConfig;
+    }
+
+    public static function isActive(array $collageConfig, string $orientation, string $id): bool
+    {
+        return self::sameLayout($collageConfig['layout'] ?? null, $id)
+            && ($collageConfig['orientation'] ?? null) === $orientation;
+    }
+
     public function delete(string $orientation, string $id): void
     {
         $path = $this->path($orientation, $id);

@@ -267,6 +267,45 @@ final class CustomCollageServiceTest extends TestCase
         $this->assertFileDoesNotExist($this->layoutFile('landscape', 'boda'));
     }
 
+    public function testRenameInConfigUpdatesLayoutAndEnabled(): void
+    {
+        $this->assertSame(
+            ['layout' => '2x-boda', 'layouts_enabled' => ['2+2-1', '2x-boda']],
+            CustomCollageService::renameInConfig(['layout' => 'boda', 'layouts_enabled' => ['2+2-1', 'boda']], 'boda', '2x-boda')
+        );
+    }
+
+    public function testRenameInConfigLeavesOtherLayoutsAlone(): void
+    {
+        $config = ['layout' => '2+2-1', 'layouts_enabled' => ['2+2-1']];
+        $this->assertSame($config, CustomCollageService::renameInConfig($config, 'boda', 'boda-ana'));
+    }
+
+    public function testRenameInConfigHandlesJsonSuffix(): void
+    {
+        $this->assertSame(
+            ['layout' => 'boda-ana', 'layouts_enabled' => ['boda-ana']],
+            CustomCollageService::renameInConfig(['layout' => 'boda.json', 'layouts_enabled' => ['boda.json']], 'boda', 'boda-ana')
+        );
+    }
+
+    public function testRemoveFromConfig(): void
+    {
+        $this->assertSame(
+            ['layout' => '2+2-1', 'layouts_enabled' => ['2+2-1']],
+            CustomCollageService::removeFromConfig(['layout' => '2+2-1', 'layouts_enabled' => ['boda', '2+2-1']], 'boda')
+        );
+    }
+
+    public function testIsActive(): void
+    {
+        $config = ['layout' => 'boda', 'orientation' => 'landscape'];
+        $this->assertTrue(CustomCollageService::isActive($config, 'landscape', 'boda'));
+        $this->assertTrue(CustomCollageService::isActive(['layout' => 'boda.json', 'orientation' => 'landscape'], 'landscape', 'boda'));
+        $this->assertFalse(CustomCollageService::isActive($config, 'portrait', 'boda'));
+        $this->assertFalse(CustomCollageService::isActive($config, 'landscape', 'otro'));
+    }
+
     public function testDeleteMissingThrowsNotFound(): void
     {
         $this->assertCollageError(
