@@ -1,0 +1,113 @@
+# Varios collages custom en el generador — diseño
+
+## Intención
+El generador de collage (Admin → Generator) solo guarda un collage, en `private/collage.json`, y cada
+guardado pisa el anterior. Queremos crear varios collages custom, cada uno con nombre, y poder
+volver a abrir cualquiera para editarlo. Es solo para la instalación del usuario. Si más adelante se
+manda como PR al proyecto oficial, se ajusta entonces.
+
+## Lo que ya existe y no se toca
+- Photobooth ya lista y usa los JSON de `private/collage/layouts/<orientación>/`: aparecen en el
+  selector de layouts de Admin y en el selector de los invitados (`api/getCollageLayouts.php`,
+  `Collage::getCollageConfigPath`). El id de un layout es el nombre del archivo sin `.json`.
+- El campo `name` del JSON es el nombre que se muestra en esos selectores.
+- Un layout es "tira 2x" (fotos duplicadas, línea de corte, texto repetido) cuando su id empieza
+  con `2x` (`src/Collage.php`). El número de huecos tiene que ser par.
+- `Collage::calculateLimit()` calcula el número de fotos de un layout (2x y placeholder incluidos).
+
+## Objetivos
+- Guardar varios collages con nombre, cada uno en su orientación.
+- Cargar cualquiera en el generador, editarlo y guardarlo de nuevo.
+- Opción "Duplicar fotos (tira 2x)" con validación de número par de huecos.
+- Dejar de usar `private/collage.json` en el generador.
+
+## No objetivos
+- No cambiar `src/Collage.php` ni cómo se genera el collage.
+- No cambiar `api/getCollageLayouts.php` ni los selectores de Admin o de los invitados.
+- No editar las plantillas de serie (`template/collage/`).
+
+## Anti-objetivos
+- Un cambio de nombre de archivo que deje la configuración de Admin apuntando a un layout que ya no existe.
+- Perder el `collage.json` que el usuario ya tiene.
+
+## Enfoques considerados (2x)
+- **A. Campo `"duplicate": true` en el JSON.** Nombre de archivo libre y opción explícita, pero toca 4
+  sitios de `src/Collage.php`.
+- **B. El generador pone el prefijo `2x-` al nombre del archivo.** No toca el código que genera el
+  collage. La opción depende del nombre del archivo. **Elegida por el usuario** (menos cambios).
+
+## Diseño
+
+### Lo que ve el usuario (parte de arriba del generador)
+```
+Collages guardados: [ Horizontal ▸ Boda Ana        ▾ ]  [Cargar] [Nuevo] [Eliminar]
+Nombre:       [ Boda Ana               ]
+Orientación:  ( Horizontal ▾ )
+[x] Duplicar fotos (tira 2x)
+                                   [Guardar]  [Guardar como nuevo]
+```
+- La lista agrupa por orientación (Horizontal / Vertical) y muestra el `name` de cada collage (el id
+  si no tiene). Si existe `private/collage.json`, aparece como "collage.json (antiguo)".
+- **Nuevo** limpia el generador (collage en blanco, como hoy al abrirlo sin collage.json).
+- Abrir el generador empieza en blanco. La URL acepta el collage cargado (p. ej. `?layout=<orientación>/<id>`),
+  así que después de guardar se vuelve a abrir el mismo collage.
+
+### Archivo y nombre
+- Ruta: `private/collage/layouts/<orientation>/<id>.json` (crea las carpetas si no existen).
+- `id` = nombre pasado a minúsculas, sin acentos, con lo que no sea `a-z0-9` cambiado por `-`.
+  Con "Duplicar" marcado: `2x-<id>`. Sin marcar: nunca empieza con `2x`.
+- El id se fija al crear el collage. Cambiar después el **Nombre** solo cambia el `name` (la etiqueta),
+  no el archivo.
+- Al cargar un collage, "Duplicar" se marca si el id empieza con `2x` y la orientación sale de la carpeta.
+
+### Guardar como nuevo
+- El nombre es obligatorio. Si ya existe un collage con ese id en esa orientación, no se guarda y se
+  avisa ("ya existe un collage con ese nombre").
+
+### Guardar (sobrescribe el collage cargado)
+- Desactivado si no hay collage cargado o si el cargado es `collage.json (antiguo)`; para ese solo
+  existe "Guardar como nuevo".
+- Si se marcó o desmarcó "Duplicar", o se cambió la orientación, el archivo cambia de nombre o de carpeta:
+  `2x-boda` ↔ `boda`, `landscape/` ↔ `portrait/`.
+  - Si el destino ya existe, no se guarda y se avisa.
+  - Se escribe el archivo nuevo y se borra el viejo.
+  - Si el id cambió, en la configuración de Admin se reemplaza el id viejo por el nuevo en
+    `collage.layout` y en `collage.layouts_enabled`.
+
+### Validación 2x
+- Con "Duplicar" marcado, el número de huecos del collage tiene que ser par. Si no, no se guarda y se
+  avisa. Se valida en el navegador antes de enviar y otra vez en el servidor.
+
+### Después de guardar
+- Si el collage guardado es el activo en Admin (`collage.layout` = id), se recalcula el número de fotos
+  con `Collage::calculateLimit()` y se guarda la configuración (como hace `api/admin.php`). Reemplaza el
+  cálculo propio que hoy hace `admin/generator/index.php` para `collage.json`.
+
+### Eliminar
+- Pide confirmación. Si el collage es el activo en Admin (`collage.layout`), no se elimina y se avisa.
+  Si está en `collage.layouts_enabled`, se quita de esa lista.
+- `collage.json (antiguo)` no se puede eliminar desde aquí.
+
+### collage.json
+- El generador ya no lo escribe. Solo se puede abrir para "Guardar como nuevo".
+- Si Admin sigue con `collage.layout = collage.json`, el collage se sigue generando igual (no se toca
+  `src/Collage.php`).
+
+## Restricciones
+- PHP 8.4, el JS del generador en `assets/js/admin/generator.js` (revisar si hay que compilar los assets).
+- Validar en el servidor el id y la orientación (sin `/`, `\`, `..`; orientación en `landscape|portrait`)
+  para que no se pueda escribir fuera de `private/collage/layouts`.
+- El usuario escribe los comandos a mano en la laptop; los cambios llegan por la imagen Docker de
+  `docker-wsl-camera`.
+
+## Decisiones mías (el usuario puede corregirlas)
+- El id no cambia al editar el Nombre; solo cambia por el 2x o la orientación.
+- Un nombre que ya existe se rechaza en lugar de preguntar si se sobrescribe.
+- No se puede eliminar el collage activo.
+- Textos nuevos en `resources/lang/en.json` y `es.json`.
+- La lógica de archivos (listar, guardar, renombrar, eliminar, actualizar la configuración) va en una
+  clase propia con tests unitarios, y `admin/generator/index.php` solo la llama.
+
+## Para quien lo construya
+- Cómo enviar las acciones (Guardar / Guardar como nuevo / Eliminar) desde el formulario actual del generador.
+- Detalles de la interfaz siguiendo el estilo actual del generador.
