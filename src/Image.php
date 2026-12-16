@@ -835,7 +835,7 @@ class Image
                 if ($font === false) {
                     throw new \Exception('Failed to download font from: ' . $this->fontPath);
                 }
-                file_put_contents($tempFontPath, $this->fontPath);
+                file_put_contents($tempFontPath, $font);
                 $fontPath = $tempFontPath;
                 $isTempFont = true;
             } else {
