@@ -76,7 +76,11 @@ Orientación:  ( Horizontal ▾ )
   - Si el destino ya existe (otro collage), no se guarda y se avisa nombrando ese collage.
   - Se escribe el archivo nuevo y se borra el viejo.
   - Si el id cambió, en la configuración de Admin se reemplaza el id viejo por el nuevo en
-    `collage.layout` y en `collage.layouts_enabled`.
+    `collage.layout` (solo si Admin usa la orientación de la que venía el collage) y en
+    `collage.layouts_enabled` (si queda otro collage con el id viejo en la otra orientación, se
+    mantiene el viejo y se añade el nuevo).
+  - No se puede cambiar la orientación del collage activo en Admin (se avisa), igual que no se
+    puede eliminar.
 
 ### Validación 2x
 - Con "Duplicar" marcado, el número de huecos del collage tiene que ser par. Si no, no se guarda y se

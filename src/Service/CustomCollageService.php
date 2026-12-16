@@ -152,26 +152,39 @@ final class CustomCollageService
     }
 
     /**
-     * Points the admin collage config (layout, layouts_enabled) at a renamed collage.
+     * Points the admin collage config at a renamed collage.
+     * collage.layout follows only when Admin uses the orientation the collage came from.
+     * If a collage with the old id still exists in another orientation, the old
+     * layouts_enabled entry is kept and the new id is added next to it.
      */
-    public static function renameInConfig(array $collageConfig, string $oldId, string $newId): array
+    public static function renameInConfig(array $collageConfig, string $oldOrientation, string $oldId, string $newId, bool $oldIdStillExists): array
     {
-        if (self::sameLayout($collageConfig['layout'] ?? null, $oldId)) {
+        if (self::sameLayout($collageConfig['layout'] ?? null, $oldId) && ($collageConfig['orientation'] ?? null) === $oldOrientation) {
             $collageConfig['layout'] = $newId;
         }
         if (isset($collageConfig['layouts_enabled']) && is_array($collageConfig['layouts_enabled'])) {
-            $collageConfig['layouts_enabled'] = array_map(
-                static fn ($layout) => self::sameLayout($layout, $oldId) ? $newId : $layout,
-                $collageConfig['layouts_enabled']
-            );
+            $enabled = $collageConfig['layouts_enabled'];
+            $wasEnabled = count(array_filter($enabled, static fn ($layout) => self::sameLayout($layout, $oldId))) > 0;
+            if ($wasEnabled && $oldIdStillExists) {
+                if (!in_array($newId, $enabled, true)) {
+                    $enabled[] = $newId;
+                }
+            } elseif ($wasEnabled) {
+                $enabled = array_map(static fn ($layout) => self::sameLayout($layout, $oldId) ? $newId : $layout, $enabled);
+            }
+            $collageConfig['layouts_enabled'] = $enabled;
         }
 
         return $collageConfig;
     }
 
-    public static function removeFromConfig(array $collageConfig, string $id): array
+    /**
+     * Removes a deleted collage from layouts_enabled, unless a collage with the same id
+     * still exists in another orientation.
+     */
+    public static function removeFromConfig(array $collageConfig, string $id, bool $idStillExists): array
     {
-        if (isset($collageConfig['layouts_enabled']) && is_array($collageConfig['layouts_enabled'])) {
+        if (!$idStillExists && isset($collageConfig['layouts_enabled']) && is_array($collageConfig['layouts_enabled'])) {
             $collageConfig['layouts_enabled'] = array_values(array_filter(
                 $collageConfig['layouts_enabled'],
                 static fn ($layout) => !self::sameLayout($layout, $id)
@@ -179,6 +192,22 @@ final class CustomCollageService
         }
 
         return $collageConfig;
+    }
+
+    public function exists(string $orientation, string $id): bool
+    {
+        return is_file($this->path($orientation, $id));
+    }
+
+    public function existsInAnyOrientation(string $id): bool
+    {
+        foreach (self::ORIENTATIONS as $orientation) {
+            if ($this->exists($orientation, $id)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public static function isActive(array $collageConfig, string $orientation, string $id): bool

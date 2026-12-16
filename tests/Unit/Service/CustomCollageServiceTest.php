@@ -270,22 +270,22 @@ final class CustomCollageServiceTest extends TestCase
     public function testRenameInConfigUpdatesLayoutAndEnabled(): void
     {
         $this->assertSame(
-            ['layout' => '2x-boda', 'layouts_enabled' => ['2+2-1', '2x-boda']],
-            CustomCollageService::renameInConfig(['layout' => 'boda', 'layouts_enabled' => ['2+2-1', 'boda']], 'boda', '2x-boda')
+            ['layout' => '2x-boda', 'orientation' => 'landscape', 'layouts_enabled' => ['2+2-1', '2x-boda']],
+            CustomCollageService::renameInConfig(['layout' => 'boda', 'orientation' => 'landscape', 'layouts_enabled' => ['2+2-1', 'boda']], 'landscape', 'boda', '2x-boda', false)
         );
     }
 
     public function testRenameInConfigLeavesOtherLayoutsAlone(): void
     {
-        $config = ['layout' => '2+2-1', 'layouts_enabled' => ['2+2-1']];
-        $this->assertSame($config, CustomCollageService::renameInConfig($config, 'boda', 'boda-ana'));
+        $config = ['layout' => '2+2-1', 'orientation' => 'landscape', 'layouts_enabled' => ['2+2-1']];
+        $this->assertSame($config, CustomCollageService::renameInConfig($config, 'landscape', 'boda', 'boda-ana', false));
     }
 
     public function testRenameInConfigHandlesJsonSuffix(): void
     {
         $this->assertSame(
-            ['layout' => 'boda-ana', 'layouts_enabled' => ['boda-ana']],
-            CustomCollageService::renameInConfig(['layout' => 'boda.json', 'layouts_enabled' => ['boda.json']], 'boda', 'boda-ana')
+            ['layout' => 'boda-ana', 'orientation' => 'landscape', 'layouts_enabled' => ['boda-ana']],
+            CustomCollageService::renameInConfig(['layout' => 'boda.json', 'orientation' => 'landscape', 'layouts_enabled' => ['boda.json']], 'landscape', 'boda', 'boda-ana', false)
         );
     }
 
@@ -293,8 +293,30 @@ final class CustomCollageServiceTest extends TestCase
     {
         $this->assertSame(
             ['layout' => '2+2-1', 'layouts_enabled' => ['2+2-1']],
-            CustomCollageService::removeFromConfig(['layout' => '2+2-1', 'layouts_enabled' => ['boda', '2+2-1']], 'boda')
+            CustomCollageService::removeFromConfig(['layout' => '2+2-1', 'layouts_enabled' => ['boda', '2+2-1']], 'boda', false)
         );
+    }
+
+    public function testRenameInOtherOrientationKeepsActiveLayout(): void
+    {
+        // Admin uses portrait/boda; the landscape "boda" is renamed
+        $this->assertSame(
+            ['layout' => 'boda', 'orientation' => 'portrait', 'layouts_enabled' => ['boda', 'boda-ana']],
+            CustomCollageService::renameInConfig(['layout' => 'boda', 'orientation' => 'portrait', 'layouts_enabled' => ['boda']], 'landscape', 'boda', 'boda-ana', true)
+        );
+    }
+
+    public function testRemoveKeepsEnabledWhenIdStillExistsInOtherOrientation(): void
+    {
+        $config = ['layout' => '2+2-1', 'layouts_enabled' => ['boda', '2+2-1']];
+        $this->assertSame($config, CustomCollageService::removeFromConfig($config, 'boda', true));
+    }
+
+    public function testExistsChecksOrientation(): void
+    {
+        $this->writeLayout('portrait', 'boda', '{"layout":[]}');
+        $this->assertTrue($this->service()->exists('portrait', 'boda'));
+        $this->assertFalse($this->service()->exists('landscape', 'boda'));
     }
 
     public function testIsActive(): void

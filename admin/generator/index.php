@@ -35,7 +35,7 @@ $translateCollageError = function (CustomCollageException $exception) use ($lang
     $context = $exception->getContext();
     $replacements = [];
     if (isset($context['name'])) {
-        $replacements['%name%'] = (string) $context['name'];
+        $replacements['%name%'] = htmlspecialchars((string) $context['name'], ENT_QUOTES);
     }
     if (isset($context['orientation'])) {
         $replacements['%orientation%'] = $languageService->translate('collage:generator:orientation_' . $context['orientation']);
@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
             $customCollageService->delete($ref['orientation'], $ref['id']);
             $newConfig = $config;
-            $newConfig['collage'] = CustomCollageService::removeFromConfig($newConfig['collage'], $ref['id']);
+            $newConfig['collage'] = CustomCollageService::removeFromConfig($newConfig['collage'], $ref['id'], $customCollageService->existsInAnyOrientation($ref['id']));
             $saveAdminConfig($newConfig);
             header('Location: ' . $_SERVER['PHP_SELF'] . '?deleted=1', true, 303);
             exit();
@@ -100,6 +100,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
             }
             $original = $parseRef($originalRef);
             $loadedRef = $originalRef;
+            // Moving the active collage to the other orientation would leave Admin pointing at a missing file
+            if ($collageOrientation !== $original['orientation'] && CustomCollageService::isActive($config['collage'], $original['orientation'], $original['id'])) {
+                throw new CustomCollageException('collage:generator:error_move_active');
+            }
         }
         if (!is_array($posted)) {
             throw new CustomCollageException('collage:generator:error_invalid_request');
@@ -116,7 +120,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action'])) {
 
         $newConfig = $config;
         if ($original !== null && $original['id'] !== $saved['id']) {
-            $newConfig['collage'] = CustomCollageService::renameInConfig($newConfig['collage'], $original['id'], $saved['id']);
+            $newConfig['collage'] = CustomCollageService::renameInConfig(
+                $newConfig['collage'],
+                $original['orientation'],
+                $original['id'],
+                $saved['id'],
+                $customCollageService->existsInAnyOrientation($original['id'])
+            );
         }
         if ($newConfig['collage']['enabled'] && CustomCollageService::isActive($newConfig['collage'], $saved['orientation'], $saved['id'])) {
             $limitData = Collage::calculateLimit($newConfig['collage']);

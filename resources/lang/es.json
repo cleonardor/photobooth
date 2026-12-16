@@ -76,6 +76,7 @@
   "collage:generator:error_exists": "Ya existe un collage «%name%» (%orientation%)",
   "collage:generator:error_invalid_name": "Escribe un nombre con letras o números",
   "collage:generator:error_invalid_request": "Petición no válida",
+  "collage:generator:error_move_active": "Este collage está activo en Admin; elige otro layout antes de cambiar su orientación",
   "collage:generator:error_not_found": "No se encontró el collage",
   "collage:generator:error_odd_images": "Una tira 2x necesita un número par de fotos",
   "collage:generator:legacy": "collage.json (antiguo)",
