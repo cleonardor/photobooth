@@ -6,13 +6,72 @@ $(function () {
     } else {
         changeGeneralSetting();
     }
+    updateRemoveButtons();
+    syncDuplicateWithName();
+    const canSave = $('#configuration_form').data('can-save') === 1;
+    $('#saveCollage').prop('disabled', !canSave).toggleClass('opacity-50', !canSave);
+    $('#deleteCollage').prop('disabled', !canSave).toggleClass('opacity-50', !canSave);
 });
 
 // triggers
 $(window).on('resize', changeGeneralSetting);
 $('[data-trigger=\'general\']').change(changeGeneralSetting);
 $('[data-trigger=\'image\']').change(handleInputUpdate);
-$('#loadCurrentConfiguration').click(loadCurrentConfig);
+$('input[name=\'collage_name\']').on('input', syncDuplicateWithName);
+$('#loadCollage').click(function () {
+    const ref = $('#collage_list').val();
+    if (ref) {
+        window.location.search = '?layout=' + encodeURIComponent(ref);
+    }
+});
+$('#newCollage').click(function () {
+    window.location.search = '';
+});
+$('#deleteCollage').click(function () {
+    const form = $('#configuration_form');
+    if (!window.confirm(form.data('confirm-delete'))) {
+        return;
+    }
+    form.find('input[name=\'action\']').val('delete');
+    form.find('input[name=\'original-ref\']').val($('#loaded_ref').val());
+    form.trigger('submit');
+});
+$('#saveCollage').click(function () {
+    saveConfiguration('save');
+});
+$('#saveCollageAsNew').click(function () {
+    saveConfiguration('save_as');
+});
+
+// Names starting with "2x" are always 2x strips (photos duplicated)
+function syncDuplicateWithName() {
+    const name = String($('input[name=\'collage_name\']').val() || '')
+        .trim()
+        .toLowerCase();
+    const checkbox = $('input[type=\'checkbox\'][name=\'collage_duplicate\']');
+    if (name.startsWith('2x')) {
+        checkbox.prop('checked', true).prop('disabled', true);
+    } else {
+        checkbox.prop('disabled', false);
+    }
+    const label = checkbox.closest('.adminCheckbox');
+    label.find('.adminCheckbox-true').toggleClass('hidden', !checkbox.prop('checked'));
+    label.find('.adminCheckbox-false').toggleClass('hidden', checkbox.prop('checked'));
+}
+
+// The remove button is hidden when only one photo is left
+function updateRemoveButtons() {
+    const visible = $('#layout_containers').find('div.image_layout:not(.hidden)');
+    visible.find('.remove-image').toggleClass('hidden', visible.length <= 1);
+}
+
+function showGeneratorError(message) {
+    photoboothTools.modal.open();
+    const modalBody = photoboothTools.modal.element.querySelector('.modal-body');
+    const messageDiv = document.createElement('div');
+    messageDiv.innerText = message;
+    modalBody.appendChild(messageDiv);
+}
 function toPublicUrl(path) {
     if (!path) {
         return '';
@@ -156,6 +215,7 @@ function loadCurrentConfig() {
 
     //start rendering
     changeGeneralSetting();
+    updateRemoveButtons();
 }
 
 function changeGeneralSetting() {
@@ -421,16 +481,26 @@ $('#addImage').click(function () {
     layout_settings.removeClass('hidden');
     const img_id = layout_settings.data('picture');
     $('#' + img_id).removeClass('hidden');
+    updateRemoveButtons();
+    changeGeneralSetting();
 });
 
 // eslint-disable-next-line no-unused-vars
 function hideImage(containerId) {
     $('div[data-picture=\'' + containerId + '\'').addClass('hidden');
     $('div#' + containerId).addClass('hidden');
+    updateRemoveButtons();
+    changeGeneralSetting();
 }
 
-// eslint-disable-next-line no-unused-vars
-function saveConfiguration() {
+function saveConfiguration(action) {
+    const form = $('#configuration_form');
+    const name = String($('input[name=\'collage_name\']').val() || '').trim();
+    const duplicate = $('input[type=\'checkbox\'][name=\'collage_duplicate\']').prop('checked');
+    if (name === '') {
+        showGeneratorError(form.data('error-name'));
+        return;
+    }
     let configuration = {
         width: $('input[name=\'final_width\']').val(),
         height: $('input[name=\'final_height\']').val(),
@@ -468,26 +538,18 @@ function saveConfiguration() {
         configuration.layout.push(single_image_layout);
     });
 
-    const canSubmit = $('#can_submit').val();
-    const stringedConfiguration = customStringify(configuration);
-
-    if (canSubmit === '1') {
-        $('input[name=\'new-configuration\']').val(stringedConfiguration);
-        $('#configuration_form').trigger('submit');
-    } else {
-        photoboothTools.modal.open();
-        const modalBody = photoboothTools.modal.element.querySelector('.modal-body');
-        const enableWriteMessage = $('#enable_write_message').val();
-
-        const messageDiv = document.createElement('div');
-        messageDiv.innerText = enableWriteMessage;
-        modalBody.appendChild(messageDiv);
-
-        const jsonDiv = document.createElement('div');
-        jsonDiv.innerText = stringedConfiguration;
-        jsonDiv.style.fontFamily = 'monospace';
-        modalBody.appendChild(jsonDiv);
+    if (duplicate && configuration.layout.length % 2 !== 0) {
+        showGeneratorError(form.data('error-odd'));
+        return;
     }
+
+    form.find('input[name=\'action\']').val(action);
+    form.find('input[name=\'new-configuration\']').val(customStringify(configuration));
+    form.find('input[name=\'collage-name\']').val(name);
+    form.find('input[name=\'collage-orientation\']').val($('select[name=\'collage_orientation\']').val());
+    form.find('input[name=\'collage-duplicate\']').val(duplicate ? '1' : '0');
+    form.find('input[name=\'original-ref\']').val(action === 'save' ? $('#loaded_ref').val() : '');
+    form.trigger('submit');
 }
 
 function customStringify(configuration) {
