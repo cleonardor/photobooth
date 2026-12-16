@@ -67,6 +67,8 @@ Orientación:  ( Horizontal ▾ )
 ### Guardar como nuevo
 - El nombre es obligatorio. Si ya existe un collage con ese id en esa orientación, no se guarda y se
   avisa nombrando el collage con el que choca (su `name` y su orientación).
+- Tampoco se puede usar un id que ya tiene una plantilla de serie (`template/collage/`, en cualquier
+  orientación), porque Photobooth busca primero en `private/` y la taparía. Se avisa con el nombre de la plantilla.
 
 ### Guardar (sobrescribe el collage cargado)
 - Desactivado si no hay collage cargado o si el cargado es `collage.json (antiguo)`; para ese solo

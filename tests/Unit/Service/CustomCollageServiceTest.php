@@ -328,6 +328,49 @@ final class CustomCollageServiceTest extends TestCase
         $this->assertFalse(CustomCollageService::isActive($config, 'landscape', 'otro'));
     }
 
+    public function testSaveRejectsNameOfBuiltInTemplate(): void
+    {
+        $templates = $this->dir . '/templates';
+        @mkdir($templates . '/landscape', 0775, true);
+        file_put_contents($templates . '/landscape/2x4-1.json', '{"name":"2x4 Layout (Option 1)","layout":[]}');
+        $service = new CustomCollageService($this->dir . '/layouts', $templates);
+
+        $this->assertCollageError(
+            'collage:generator:error_template_exists',
+            fn () => $service->save(['layout' => [[1], [2]]], '2x4 1', 'landscape', true),
+            ['name' => '2x4 Layout (Option 1)']
+        );
+        $this->assertFileDoesNotExist($this->dir . '/layouts/landscape/2x4-1.json');
+    }
+
+    public function testSaveRejectsTemplateInRootFolder(): void
+    {
+        $templates = $this->dir . '/templates';
+        @mkdir($templates, 0775, true);
+        file_put_contents($templates . '/2x3-1.json', '{"layout":[]}');
+        $service = new CustomCollageService($this->dir . '/layouts', $templates);
+
+        $this->assertCollageError(
+            'collage:generator:error_template_exists',
+            fn () => $service->save(['layout' => [[1], [2]]], '2x3 1', 'portrait', true),
+            ['name' => '2x3-1']
+        );
+    }
+
+    public function testTemplateInOtherOrientationAlsoBlocks(): void
+    {
+        $templates = $this->dir . '/templates';
+        @mkdir($templates . '/landscape', 0775, true);
+        file_put_contents($templates . '/landscape/2x4-1.json', '{"layout":[]}');
+        $service = new CustomCollageService($this->dir . '/layouts', $templates);
+
+        $this->assertCollageError(
+            'collage:generator:error_template_exists',
+            fn () => $service->save(['layout' => [[1], [2]]], '2x4 1', 'portrait', true),
+            ['name' => '2x4-1']
+        );
+    }
+
     public function testDeleteMissingThrowsNotFound(): void
     {
         $this->assertCollageError(

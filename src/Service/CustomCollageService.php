@@ -12,7 +12,12 @@ final class CustomCollageService
 {
     public const ORIENTATIONS = ['landscape', 'portrait'];
 
-    public function __construct(private string $layoutsDir)
+    /**
+     * @param string $layoutsDir   absolute path of private/collage/layouts
+     * @param string|null $templatesDir absolute path of template/collage; custom ids must not
+     *                                  shadow a built-in template (Photobooth looks in private first)
+     */
+    public function __construct(private string $layoutsDir, private ?string $templatesDir = null)
     {
     }
 
@@ -123,6 +128,8 @@ final class CustomCollageService
             }
         }
 
+        $this->assertNotTemplate($id);
+
         if (is_file($target) && $target !== $original) {
             $existing = json_decode((string) file_get_contents($target), true);
             $existingName = is_array($existing) && !empty($existing['name']) && is_string($existing['name']) ? $existing['name'] : $id;
@@ -214,6 +221,25 @@ final class CustomCollageService
     {
         return self::sameLayout($collageConfig['layout'] ?? null, $id)
             && ($collageConfig['orientation'] ?? null) === $orientation;
+    }
+
+    private function assertNotTemplate(string $id): void
+    {
+        if ($this->templatesDir === null) {
+            return;
+        }
+        $candidates = [$this->templatesDir . DIRECTORY_SEPARATOR . $id . '.json'];
+        foreach (self::ORIENTATIONS as $orientation) {
+            $candidates[] = $this->templatesDir . DIRECTORY_SEPARATOR . $orientation . DIRECTORY_SEPARATOR . $id . '.json';
+        }
+        foreach ($candidates as $candidate) {
+            if (!is_file($candidate)) {
+                continue;
+            }
+            $template = json_decode((string) file_get_contents($candidate), true);
+            $name = is_array($template) && !empty($template['name']) && is_string($template['name']) ? $template['name'] : $id;
+            throw new CustomCollageException('collage:generator:error_template_exists', ['name' => $name]);
+        }
     }
 
     public function delete(string $orientation, string $id): void

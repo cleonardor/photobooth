@@ -79,6 +79,7 @@
   "collage:generator:error_move_active": "Este collage está activo en Admin; elige otro layout antes de cambiar su orientación",
   "collage:generator:error_not_found": "No se encontró el collage",
   "collage:generator:error_odd_images": "Una tira 2x necesita un número par de fotos",
+  "collage:generator:error_template_exists": "Ya existe un layout de serie «%name%» con ese nombre; elige otro nombre",
   "collage:generator:legacy": "collage.json (antiguo)",
   "collage:generator:load": "Cargar",
   "collage:generator:name": "Nombre",

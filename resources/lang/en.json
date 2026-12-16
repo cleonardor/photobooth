@@ -104,6 +104,7 @@
   "collage:generator:error_move_active": "This collage is active in Admin; choose another layout before changing its orientation",
   "collage:generator:error_not_found": "Collage not found",
   "collage:generator:error_odd_images": "A 2x strip needs an even number of photos",
+  "collage:generator:error_template_exists": "There is already a built-in layout \"%name%\" with this name; choose another name",
   "collage:generator:legacy": "collage.json (old)",
   "collage:generator:load": "Load",
   "collage:generator:name": "Name",

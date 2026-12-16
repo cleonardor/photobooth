@@ -43,11 +43,20 @@ $('#saveCollageAsNew').click(function () {
     saveConfiguration('save_as');
 });
 
+// Same conversion as CustomCollageService::slugify() on the server (iconv transliteration)
+function collageSlug(name) {
+    return String(name || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[×✕✖]/g, 'x')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
 // Names starting with "2x" are always 2x strips (photos duplicated)
 function syncDuplicateWithName() {
-    const name = String($('input[name=\'collage_name\']').val() || '')
-        .trim()
-        .toLowerCase();
+    const name = collageSlug($('input[name=\'collage_name\']').val());
     const checkbox = $('input[type=\'checkbox\'][name=\'collage_duplicate\']');
     if (name.startsWith('2x')) {
         checkbox.prop('checked', true).prop('disabled', true);

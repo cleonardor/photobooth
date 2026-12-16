@@ -18,7 +18,10 @@ $configurationService = ConfigurationService::getInstance();
 $languageService = LanguageService::getInstance();
 $pageTitle = 'Collage generator - ' . ApplicationService::getInstance()->getTitle();
 
-$customCollageService = new CustomCollageService(PathUtility::getAbsolutePath('private/collage/layouts'));
+$customCollageService = new CustomCollageService(
+    PathUtility::getAbsolutePath('private/collage/layouts'),
+    PathUtility::getAbsolutePath('template/collage')
+);
 $legacyCollagePath = PathUtility::getAbsolutePath('private/collage.json');
 $hasLegacyCollage = is_file($legacyCollagePath);
 $errorMessage = '';
