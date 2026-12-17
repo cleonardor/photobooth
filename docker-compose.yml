@@ -1,11 +1,35 @@
 services:
+  # Connects the camera shared by usbipd on Windows to the Docker Desktop VM
+  # (USB/IP). Needs, once, in PowerShell as admin: usbipd bind --busid <BUSID>
+  usb:
+    image: alpine:3.20
+    restart: unless-stopped
+    privileged: true
+    pid: host
+    environment:
+      - CAMERA_BUSID=${CAMERA_BUSID:-}
+      - CAMERA_VENDOR=${CAMERA_VENDOR:-04b0}
+    volumes:
+      - ./docker/usbip-attach.sh:/usbip-attach.sh:ro
+    # Runs the script in the VM's mount namespace, where usbip and modprobe live.
+    command: ["sh", "-c", "exec nsenter -t 1 -m -- sh -s < /usbip-attach.sh"]
+    healthcheck:
+      test: ["CMD", "nsenter", "-t", "1", "-m", "--", "test", "-d", "/dev/bus/usb"]
+      interval: 2s
+      retries: 15
+
   photobooth:
     build: .
     restart: unless-stopped
+    depends_on:
+      usb:
+        condition: service_healthy
+    # Not 80/1984, so it can run next to a Photobooth installed in WSL.
+    # The live preview URL in Admin uses port 1985.
     ports:
-      - "80:80"
-      - "443:443"
-      - "1984:1984"
+      - "8080:80"
+      - "8443:443"
+      - "1985:1984"
     environment:
       - COMPOSER_VERSION=2
     volumes:

@@ -13,7 +13,7 @@ return [
     ],
     'preview' => [
         'mode' => 'url',
-        'url' => 'http://localhost:1984/api/stream.mjpeg?src=photobooth',
+        'url' => 'http://localhost:1985/api/stream.mjpeg?src=photobooth',
         'camTakesPic' => false,
         'url_delay' => 500,
         'stop_time' => 1,
