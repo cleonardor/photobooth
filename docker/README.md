@@ -9,6 +9,22 @@ The image contains:
 No Linux distribution in WSL is needed: only Docker Desktop and `usbipd` on Windows.
 Everything is done in PowerShell.
 
+## Platforms
+
+- **Windows:** supported and tested, as described below.
+- **macOS:** the image builds and runs (Apache, PHP, go2rtc, Admin), but **the camera cannot be
+  used**. Docker on macOS runs inside a Linux virtual machine that does not get the Mac's USB
+  devices. Docker Desktop can attach USB devices over USB/IP, as on Windows, but that needs a
+  USB/IP server on macOS, and there is none that works with cameras. The only working option is
+  a Linux virtual machine with USB passthrough (UTM or Parallels) running Docker inside it. It is
+  discarded for now because it is too heavy for this use. On macOS the image is only useful for
+  testing without a camera.
+- **Linux:** should work but is not tested. Docker runs directly on the host, so the container
+  sees the camera through `/dev/bus/usb` without USB/IP, and the `usb` service is not needed. It
+  still starts (`photobooth` depends on it), loads the `vhci-hcd` kernel module on the host if
+  available, and logs that no camera is shared. If the desktop auto-mounts the camera, gphoto2 cannot claim
+  it; see [gphoto2 troubleshooting](../docs/faq/gphoto2-troubleshooting.md).
+
 ## How the camera reaches the container
 
 1. `usbipd` (Windows) shares the camera over USB/IP (`usbipd bind`).
