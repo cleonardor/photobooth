@@ -148,6 +148,17 @@ docker compose exec photobooth pkill -9 gphoto2
 Turn the camera off and on. The `usb` service re-attaches it on its own; if not:
 `docker compose restart`.
 
+## Known issues
+
+- **`mse: codec not matched: video:JPEG => ...` in the go2rtc page.** Not an error. The go2rtc
+  web page (`http://localhost:1985`) plays streams with MSE by default, which only supports
+  H264/H265, and the camera sends MJPEG. Open the stream with one of these instead:
+  - `http://localhost:1985/api/stream.mjpeg?src=photobooth` (the URL Photobooth uses)
+  - `http://localhost:1985/stream.html?src=photobooth&mode=mjpeg`
+- **`fork/exec /usr/local/bin/gphoto2-live: no such file or directory`.** The script has Windows
+  line endings (CRLF), which happens with clones made before `.gitattributes` forced LF. The
+  `Dockerfile` now strips them, so rebuild with `docker compose up -d --build`.
+
 ## Give the camera back to Ubuntu (WSL)
 
 ```powershell

@@ -37,7 +37,11 @@ COPY docker/go2rtc.yaml /etc/go2rtc.yaml
 COPY docker/go2rtc.supervisor.conf /opt/docker/etc/supervisor.d/go2rtc.conf
 COPY docker/entrypoint.sh /opt/docker/provision/entrypoint.d/30-photobooth.sh
 COPY docker/my.config.inc.php /opt/photobooth/my.config.inc.php
-RUN chmod 755 /usr/local/bin/capture /usr/local/bin/gphoto2-live /opt/docker/provision/entrypoint.d/30-photobooth.sh \
+# Strip CRLF in case the repo was cloned on Windows without the LF rule in .gitattributes
+RUN sed -i 's/\r$//' /usr/local/bin/capture /usr/local/bin/gphoto2-live /etc/go2rtc.yaml \
+        /opt/docker/etc/supervisor.d/go2rtc.conf /opt/docker/provision/entrypoint.d/30-photobooth.sh \
+        /opt/photobooth/my.config.inc.php \
+    && chmod 755 /usr/local/bin/capture /usr/local/bin/gphoto2-live /opt/docker/provision/entrypoint.d/30-photobooth.sh \
     && echo "application ALL=(root) NOPASSWD: /usr/local/bin/capture" > /etc/sudoers.d/photobooth-capture \
     && chmod 440 /etc/sudoers.d/photobooth-capture
 
