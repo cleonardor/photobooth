@@ -14,13 +14,13 @@ log() { echo "usbip-attach: $*"; }
 
 detach() {
   for p in $(usbip port 2>/dev/null | sed -n 's/^Port \([0-9]*\): <Port in Use>.*/\1/p'); do
-    usbip detach -p "$p" >/dev/null 2>&1 && log "desconectado puerto $p"
+    usbip detach -p "$p" >/dev/null 2>&1 && log "detached port $p"
   done
   exit 0
 }
 trap detach TERM INT
 
-modprobe vhci-hcd || log "modprobe vhci-hcd falló"
+modprobe vhci-hcd || log "modprobe vhci-hcd failed"
 
 attached() { usbip port 2>/dev/null | grep -q "<Port in Use>"; }
 
@@ -36,15 +36,15 @@ find_busid() {
 last=""
 while true; do
   if attached; then
-    msg="cámara conectada"
+    msg="camera attached"
   else
     busid=$(find_busid)
     if [ -z "$busid" ]; then
-      msg="no hay cámara compartida en Windows (usbipd bind)"
+      msg="no camera shared on Windows (usbipd bind)"
     elif out=$(usbip attach -r "$HOST" -b "$busid" 2>&1); then
-      msg="cámara conectada"
+      msg="camera attached"
     else
-      msg="no se pudo conectar $busid: $out"
+      msg="could not attach $busid: $out"
     fi
   fi
   [ "$msg" != "$last" ] && log "$msg"

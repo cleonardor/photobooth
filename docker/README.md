@@ -1,81 +1,119 @@
-# Photobooth en Docker Desktop (Windows, Nikon D5300)
+# Photobooth on Docker Desktop (Windows, Nikon D5300)
 
-La imagen trae lo mismo que la instalación en WSL de las sesiones del 1 al 3 de diciembre de 2026:
+The image contains:
 
-- Photobooth con Apache y PHP 8.4.
-- `gphoto2` y `go2rtc` 1.9.13 para el live preview.
-- `/usr/local/bin/capture` y `/usr/local/bin/gphoto2-live`, con los arreglos del espejo y del cierre del liveview.
+- Photobooth with Apache and PHP 8.4.
+- `gphoto2` and `go2rtc` 1.9.13 for the live preview.
+- `/usr/local/bin/capture` and `/usr/local/bin/gphoto2-live`, which stop live view cleanly before each photo so the mirror does not stay up.
 
-No necesita ninguna distribución Linux en WSL: solo Docker Desktop y `usbipd` en Windows.
-Todo se hace en PowerShell.
+No Linux distribution in WSL is needed: only Docker Desktop and `usbipd` on Windows.
+Everything is done in PowerShell.
 
-## Cómo llega la cámara al contenedor
+## How the camera reaches the container
 
-1. `usbipd` (Windows) comparte la cámara por USB/IP (`usbipd bind`).
-2. El servicio `usb` del `docker-compose.yml` la conecta a la máquina virtual de Docker Desktop
-   (`usbip attach -r host.docker.internal`). Busca sola la primera cámara Nikon compartida y la
-   vuelve a conectar si apagas y enciendes la cámara.
-3. El servicio `photobooth` ve todo `/dev/bus/usb`.
+1. `usbipd` (Windows) shares the camera over USB/IP (`usbipd bind`).
+2. The `usb` service in `docker-compose.yml` attaches it to the Docker Desktop virtual machine
+   (`usbip attach -r host.docker.internal`). It finds the first shared Nikon camera on its own and
+   re-attaches it when you turn the camera off and on.
+3. The `photobooth` service sees all of `/dev/bus/usb`.
 
-La cámara solo puede estar conectada a un sitio a la vez: o a Docker, o a Ubuntu (`usbipd attach --wsl`).
+The camera can only be attached to one place at a time: either Docker or Ubuntu (`usbipd attach --wsl`).
 
-## Puertos
+## Ports
 
-Para poder convivir con un Photobooth instalado en WSL:
+So it can run next to a Photobooth installed in WSL:
 
-| Qué | Dirección |
+| What | Address |
 |---|---|
 | Photobooth | `http://localhost:8080` |
-| Stream de go2rtc | `http://localhost:1985/api/stream.mjpeg?src=photobooth` |
+| go2rtc stream | `http://localhost:1985/api/stream.mjpeg?src=photobooth` |
 
-## Instalación (una vez)
+## Installation (once)
 
-1. Instalar Docker Desktop (motor WSL2, el de por defecto) y actualizar WSL en PowerShell como administrador:
+1. Install Docker Desktop (WSL2 engine, the default) and update WSL in PowerShell as administrator:
    ```powershell
    wsl --update
    ```
-2. Compartir la cámara, en PowerShell como administrador:
+2. Share the camera, in PowerShell as administrator:
    ```powershell
    usbipd list
    usbipd bind --busid <BUSID>
    ```
-   En `usbipd list` la Nikon tiene que quedar como **Shared**. El `bind` se recuerda tras reiniciar.
-   Si está como **Attached** (conectada a Ubuntu): `usbipd detach --busid <BUSID>`.
-3. Bajar el código y arrancar, en PowerShell normal:
+   In `usbipd list` the Nikon must show as **Shared**. The `bind` is remembered after a reboot.
+   If it shows as **Attached** (attached to Ubuntu): `usbipd detach --busid <BUSID>`.
+3. Get the code and start it, in a regular PowerShell:
    ```powershell
    git clone -b docker-wsl-camera https://github.com/cleonardor/photobooth.git
    cd photobooth
    docker compose up -d --build
    ```
-   La primera vez tarda varios minutos.
+   The first time takes several minutes.
 
-## Comprobar la cámara
+## Check the camera
 
 ```powershell
 docker compose logs usb
 docker compose exec photobooth gphoto2 --auto-detect
 ```
-El primero tiene que decir `cámara conectada` y el segundo mostrar la Nikon.
+The first one must say `camera attached` and the second one must list the Nikon.
 
-Si hay varias cámaras o dispositivos Nikon compartidos, se puede fijar cuál usar: crear un archivo
-`.env` junto a `docker-compose.yml` con la línea `CAMERA_BUSID=<BUSID>` y repetir `docker compose up -d`.
+If several Nikon cameras or devices are shared, you can pin which one to use: create a `.env`
+file next to `docker-compose.yml` with the line `CAMERA_BUSID=<BUSID>` and run `docker compose up -d` again.
 
-## Ajustes de Admin
+## Admin settings
 
-La primera vez el contenedor carga estos valores (`docker/my.config.inc.php`):
+On first start the container loads these values (`docker/my.config.inc.php`):
 
-| Ajuste | Valor |
+| Setting | Value |
 |---|---|
 | Commands → Take picture / collage / custom | `sudo -n /usr/local/bin/capture %s` |
-| Commands → live preview / kill live preview | vacío |
+| Commands → live preview / kill live preview | empty |
 | Live Preview → Preview mode | `from URL` |
 | Live Preview → Preview-URL | `http://localhost:1985/api/stream.mjpeg?src=photobooth` |
-| Live Preview → Capture screenshot | desactivado |
+| Live Preview → Capture screenshot | disabled |
 | Live Preview → `url_delay` | 500 ms |
 | Live Preview → `stop_time` | 1 |
 | Collage → countdown | 6 s |
 
-Lo que cambies en Admin se guarda en el volumen `config` y no se pierde al reconstruir.
+Changes made in Admin are saved in the `config` volume and survive rebuilds.
+
+## Copy photos to the computer
+
+Photos are stored in the `data` volume, in `/app/data/images` inside the container.
+To save the whole folder at once, run this in PowerShell from the `photobooth` folder:
+
+```powershell
+docker compose cp photobooth:/app/data/images ./photos
+```
+
+This creates a `photos` folder next to `docker-compose.yml` with every picture. It works while
+Photobooth is running. If `photos` already exists, Docker copies the folder inside it
+(`photos/images`), so delete it first or use a different name.
+
+To copy individual photos instead, use the gallery at `http://localhost:8080` and download them
+one by one.
+
+## Back up custom collages
+
+Custom collage layouts are stored in the `private` volume (`/app/private/collage/` and
+`/app/private/collage.json`), together with the backgrounds, frames, placeholders and fonts they
+use (`/app/private/images/`, `/app/private/fonts/`). To keep everything a collage needs, save the
+whole `private` folder:
+
+```powershell
+docker compose cp photobooth:/app/private ./private-backup
+```
+
+As with photos, if `private-backup` already exists the copy ends up in `private-backup/private`.
+
+To restore it, for example on another computer:
+
+```powershell
+docker compose cp ./private-backup/. photobooth:/app/private
+docker compose restart photobooth
+```
+
+The restart gives the copied files back to the user Photobooth runs as.
 
 ## Logs
 
@@ -86,27 +124,27 @@ docker compose exec photobooth tail -50 /app/var/log/main.log
 docker compose logs --tail 50 photobooth
 ```
 
-## Si la cámara se queda atascada (espejo arriba)
+## If the camera gets stuck (mirror up)
 
 ```powershell
 docker compose exec photobooth pkill -9 gphoto2
 ```
-Apagar y encender la cámara. El servicio `usb` la vuelve a conectar solo; si no:
+Turn the camera off and on. The `usb` service re-attaches it on its own; if not:
 `docker compose restart`.
 
-## Devolver la cámara a Ubuntu (WSL)
+## Give the camera back to Ubuntu (WSL)
 
 ```powershell
 docker compose down
 usbipd attach --wsl --busid <BUSID>
 ```
-Al parar, el servicio `usb` desconecta la cámara de Docker.
+On stop, the `usb` service detaches the camera from Docker.
 
-## Actualizar
+## Update
 
 ```powershell
 git pull
 docker compose up -d --build
 ```
-Las fotos (`data`), los archivos de `private/` y la configuración están en volúmenes y se conservan.
-`docker compose down -v` borra esos volúmenes: no usarlo salvo que quieras empezar de cero.
+Photos (`data`), files in `private/` and the configuration are stored in volumes and are kept.
+`docker compose down -v` deletes those volumes: don't use it unless you want to start from scratch.
