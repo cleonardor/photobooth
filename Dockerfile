@@ -6,7 +6,7 @@ ARG TARGETARCH
 # Adjust LimitRequestLine and
 # update and install dependencies
 RUN echo "LimitRequestLine 12000" > /opt/docker/etc/httpd/conf.d/limits.conf \
-    && curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
         build-essential \
@@ -60,7 +60,7 @@ USER application
 # Install and build
 RUN git config --global --add safe.directory /app \
     && git submodule update --init \
-    && npm install \
+    && npm ci \
     && npm run build
 
 # supervisord (Apache, PHP-FPM, go2rtc) must start as root
