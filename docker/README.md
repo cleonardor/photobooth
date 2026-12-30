@@ -109,6 +109,23 @@ Photobooth is running. If `photos` already exists, Docker copies the folder insi
 To copy individual photos instead, use the gallery at `http://localhost:8080` and download them
 one by one.
 
+### Restore photos
+
+To put a saved `photos` folder back, for example on another computer:
+
+```powershell
+docker compose cp ./photos/. photobooth:/app/data/images
+docker compose restart photobooth
+```
+
+The `/.` copies the contents of `photos` instead of the folder itself. The restart gives the
+copied files back to the user Photobooth runs as; without it Photobooth fails with
+`Failed to change permissions of directory` (see [Known issues](#known-issues)).
+
+The gallery does not show the restored photos yet: Photobooth keeps its list of pictures in a
+separate file in `/app/data`, outside `images`. To rebuild that list, open Admin, switch the view
+to **Expert**, and in **General** press **Rebuild** next to the database setting.
+
 ## Back up custom collages
 
 Custom collage layouts are stored in the `private` volume (`/app/private/collage/` and
@@ -158,6 +175,11 @@ Turn the camera off and on. The `usb` service re-attaches it on its own; if not:
 - **`fork/exec /usr/local/bin/gphoto2-live: no such file or directory`.** The script has Windows
   line endings (CRLF), which happens with clones made before `.gitattributes` forced LF. The
   `Dockerfile` now strips them, so rebuild with `docker compose up -d --build`.
+- **`Failed to change permissions of directory: /app/data/images`** (or another folder in
+  `/app/data` or `/app/private`) and `localhost:8080` does not load. Files copied in with
+  `docker compose cp` belong to root, and Photobooth cannot write to them. Run
+  `docker compose restart photobooth`: on start the container gives `/app/data`, `/app/private`
+  and the configuration back to the user Photobooth runs as.
 
 ## Give the camera back to Ubuntu (WSL)
 
