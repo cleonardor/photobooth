@@ -87,7 +87,7 @@ On first start the container loads these values (`docker/my.config.inc.php`):
 | Live Preview → Preview mode | `from URL` |
 | Live Preview → Preview-URL | `http://localhost:1985/api/stream.mjpeg?src=photobooth` |
 | Live Preview → Capture screenshot | disabled |
-| Live Preview → `url_delay` | 500 ms |
+| Live Preview → `url_delay` | 0 ms (Photobooth already waits up to 3 s for the first frame) |
 | Live Preview → `stop_time` | 1 |
 | Collage → countdown | 6 s |
 

@@ -15,7 +15,7 @@ return [
         'mode' => 'url',
         'url' => 'http://localhost:1985/api/stream.mjpeg?src=photobooth',
         'camTakesPic' => false,
-        'url_delay' => 500,
+        'url_delay' => 0,
         'stop_time' => 1,
     ],
     'collage' => [
