@@ -1,24 +1,25 @@
 #!/bin/bash
 # Takes a photo with gphoto2 while go2rtc owns the camera for the live preview.
 # Photobooth calls it as: sudo -n /usr/local/bin/capture %s
-# Same steps as the WSL version from 2026-12-03, with supervisorctl instead of systemctl.
+# Stops go2rtc and the live view, takes the photo (retrying if the USB device
+# is still busy) and starts go2rtc again.
 L=/var/log/capture.log
 SV="supervisorctl -c /opt/docker/etc/supervisor.conf"
 log() { echo "$(date +%T) $*" >> $L; }
-log "inicio $*"
+log "start $*"
 F="$1"
 cd "$(dirname "$F")" || exit 1
 
 s=$(date +%s)
 $SV stop go2rtc >/dev/null
-log "go2rtc detenido rc=$? en $(( $(date +%s) - s ))s"
+log "go2rtc stopped rc=$? in $(( $(date +%s) - s ))s"
 
 pkill -INT -f gphoto2-live
 for i in $(seq 1 60); do
   pgrep -f "gphoto2 --capture-movie" >/dev/null || break
   sleep 0.1
 done
-log "gphoto2 libre tras $i"
+log "gphoto2 free after $i"
 
 timeout -s INT -k 3 5 gphoto2 --set-config viewfinder=0 >/dev/null 2>&1
 log "viewfinder off rc=$?"
@@ -28,7 +29,7 @@ for i in 1 2 3; do
   out=$(timeout -s INT -k 3 15 gphoto2 --capture-image-and-download --force-overwrite --filename="$F" 2>&1)
   rc=$?
   echo "$out"
-  log "intento $i rc=$rc $(echo $out | cut -c1-150)"
+  log "attempt $i rc=$rc $(echo $out | cut -c1-150)"
   echo "$out" | grep -q "claim the USB" || break
   sleep 1
 done
@@ -40,5 +41,5 @@ else
 fi
 
 $SV start go2rtc >/dev/null
-log "fin rc=$rc"
+log "end rc=$rc"
 exit $rc

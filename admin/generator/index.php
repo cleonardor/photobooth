@@ -22,7 +22,7 @@ $customCollageService = new CustomCollageService(
     PathUtility::getAbsolutePath('private/collage/layouts'),
     PathUtility::getAbsolutePath('template/collage')
 );
-$legacyCollagePath = PathUtility::getAbsolutePath('private/collage.json');
+$legacyCollagePath = PathUtility::getAbsolutePath(Collage::EDITOR_LAYOUT_FILE);
 $hasLegacyCollage = is_file($legacyCollagePath);
 $errorMessage = '';
 $infoMessage = '';
@@ -911,7 +911,9 @@ for ($i = 0; $i < count($demoImages); $i++) {
                 <?php
                     echo getMenuBtn(PathUtility::getPublicPath('admin'), 'admin_panel', $config['icons']['admin']);
 
-echo getMenuBtn(PathUtility::getPublicPath('test/collage.php'), 'collageTest', $config['icons']['take_collage'], true);
+if (!Collage::usesEditorLayout($config['collage']['layout'], $config['collage']['orientation'])) {
+    echo getMenuBtn(PathUtility::getPublicPath('test/collage.php'), 'collageTest', $config['icons']['take_collage'], true);
+}
 
 if (isset($_SESSION['auth']) && $_SESSION['auth'] === true) {
     echo getMenuBtn(PathUtility::getPublicPath('login/logout.php'), 'logout', $config['icons']['logout']);

@@ -1,8 +1,8 @@
 <?php
 
 // Initial settings for the Docker image, copied to the config volume only
-// when it has no my.config.inc.php yet. Values from the WSL sessions of
-// 2026-12-01 to 2026-12-03 (Nikon D5300 + go2rtc).
+// when it has no my.config.inc.php yet. Tuned for a Nikon D5300 with the
+// go2rtc live preview.
 return [
     'commands' => [
         'take_picture' => 'sudo -n /usr/local/bin/capture %s',
@@ -13,9 +13,9 @@ return [
     ],
     'preview' => [
         'mode' => 'url',
-        'url' => 'http://localhost:1984/api/stream.mjpeg?src=photobooth',
+        'url' => 'http://localhost:1985/api/stream.mjpeg?src=photobooth',
         'camTakesPic' => false,
-        'url_delay' => 500,
+        'url_delay' => 0,
         'stop_time' => 1,
     ],
     'collage' => [
