@@ -182,6 +182,20 @@ if (isset($_GET['saved'])) {
 $savedCollages = $customCollageService->list();
 $canSaveInPlace = $loadedRef !== '' && $loadedRef !== 'legacy';
 
+// What the editor has open, shown under the list so it is always clear what Save writes to
+$editingName = $languageService->translate('collage:generator:new_collage');
+if ($loadedRef === 'legacy') {
+    $editingName = $languageService->translate('collage:generator:legacy');
+} elseif ($loadedRef !== '') {
+    $editingName = $collageName;
+    foreach ($savedCollages as $entry) {
+        if ($entry['orientation'] . '/' . $entry['id'] === $loadedRef) {
+            $editingName = $entry['name'];
+            break;
+        }
+    }
+}
+
 include PathUtility::getAbsolutePath('admin/components/head.admin.php');
 include PathUtility::getAbsolutePath('admin/helper/index.php');
 
@@ -343,7 +357,7 @@ $font_styles .= '</style>';
                                     <?= $languageService->translate('collage:generator:saved_collages') ?>
                                 </span>
                                 <select id="collage_list" class="w-full h-10 border-2 border-solid border-gray-300 focus:border-brand-1 rounded-md px-2">
-                                    <option value=""></option>
+                                    <option value=""<?= $loadedRef === '' ? ' selected="selected"' : '' ?>><?= htmlspecialchars($languageService->translate('collage:generator:new_collage'), ENT_QUOTES) ?></option>
                                     <?php foreach (CustomCollageService::ORIENTATIONS as $listOrientation) {
                                         $entries = array_filter($savedCollages, fn (array $entry): bool => $entry['orientation'] === $listOrientation);
                                         if (count($entries) === 0) {
@@ -360,9 +374,11 @@ $font_styles .= '</style>';
                                         <option value="legacy"<?= $loadedRef === 'legacy' ? ' selected="selected"' : '' ?>><?= htmlspecialchars($languageService->translate('collage:generator:legacy'), ENT_QUOTES) ?></option>
                                     <?php } ?>
                                 </select>
+                                <div id="collage_editing" class="text-sm text-gray-600 mt-1">
+                                    <?= htmlspecialchars(strtr($languageService->translate('collage:generator:editing'), ['%name%' => $editingName]), ENT_QUOTES) ?>
+                                </div>
                             </div>
-                            <div class="grid gap-2 grid-cols-3">
-                                <?= AdminInput::renderCta('collage:generator:load', 'loadCollage') ?>
+                            <div class="grid gap-2 grid-cols-2">
                                 <?= AdminInput::renderCta('collage:generator:new', 'newCollage') ?>
                                 <?= AdminInput::renderCta('collage:generator:delete', 'deleteCollage') ?>
                             </div>
@@ -888,7 +904,7 @@ for ($i = 0; $i < count($demoImages); $i++) {
                 </div>
             </div>
         </div>
-        <button type="button" onclick="saveConfiguration(document.getElementById('loaded_ref').value !== '' && document.getElementById('loaded_ref').value !== 'legacy' ? 'save' : 'save_as')" class="absolute left-[50%] translate-x-[-50%] bottom-[-30px] w-20 h-20 rounded-full bg-blue-300 flex flex-row items-center justify-center">
+        <button type="button" onclick="saveConfiguration(defaultSaveAction())" class="absolute left-[50%] translate-x-[-50%] bottom-[-30px] w-20 h-20 rounded-full bg-blue-300 flex flex-row items-center justify-center">
             <i class="fa fa-save fa-2xl"></i>
         </button>
         <form id="configuration_form" action="<?php echo htmlspecialchars($_SERVER['PHP_SELF'], ENT_QUOTES); ?>" method="POST" enctype="multipart/form-data" class="hidden"
@@ -896,6 +912,7 @@ for ($i = 0; $i < count($demoImages); $i++) {
             data-error-odd="<?= htmlspecialchars($languageService->translate('collage:generator:error_odd_images'), ENT_QUOTES) ?>"
             data-error-name2x="<?= htmlspecialchars($languageService->translate('collage:generator:error_name_2x'), ENT_QUOTES) ?>"
             data-confirm-delete="<?= htmlspecialchars($languageService->translate('collage:generator:confirm_delete'), ENT_QUOTES) ?>"
+            data-confirm-discard="<?= htmlspecialchars($languageService->translate('collage:generator:confirm_discard'), ENT_QUOTES) ?>"
             data-can-save="<?= $canSaveInPlace ? '1' : '' ?>">
             <input type="hidden" name="action" value="" />
             <input type="hidden" name="new-configuration" value="" />

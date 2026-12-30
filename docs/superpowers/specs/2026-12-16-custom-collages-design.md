@@ -41,16 +41,23 @@ manda como PR al proyecto oficial, se ajusta entonces.
 
 ### Lo que ve el usuario (parte de arriba del generador)
 ```
-Collages guardados: [ Horizontal ▸ Boda Ana        ▾ ]  [Cargar] [Nuevo] [Eliminar]
+Collages guardados: [ Collage nuevo / Horizontal ▸ Boda Ana ▾ ]
+Editando: Boda Ana
+[Nuevo] [Eliminar]
 Nombre:       [ Boda Ana               ]
 Orientación:  ( Horizontal ▾ )
 [x] Duplicar fotos (tira 2x)
                                    [Guardar]  [Guardar como nuevo]
 ```
-- La lista agrupa por orientación (Horizontal / Vertical) y muestra el `name` de cada collage (el id
-  si no tiene). Si existe `private/collage.json`, aparece como "collage.json (antiguo)".
-- **Nuevo** limpia el generador (collage en blanco, como hoy al abrirlo sin collage.json).
-- Abrir el generador empieza en blanco. La URL acepta el collage cargado (p. ej. `?layout=<orientación>/<id>`),
+- La lista empieza con "Collage nuevo" y agrupa los guardados por orientación (Horizontal / Vertical),
+  con el `name` de cada collage (el id si no tiene). Si existe `private/collage.json`, aparece como
+  "collage.json (antiguo)".
+- **Elegir un collage en la lista lo abre** (no hay botón Cargar). "Collage nuevo" o **Nuevo** dejan
+  el generador en blanco. Debajo de la lista, "Editando: <nombre>" o "Collage nuevo" dice qué está abierto.
+- **Eliminar** borra el collage abierto; desactivado con un collage nuevo o el antiguo.
+- Si hay cambios sin guardar (ajustes, fotos añadidas o quitadas), cambiar de collage, pulsar Nuevo o
+  salir de la página pide confirmación ("Tienes cambios sin guardar. ¿Descartarlos?").
+- Abrir el generador empieza en blanco. La URL lleva el collage abierto (`?layout=<orientación>/<id>`),
   así que después de guardar se vuelve a abrir el mismo collage.
 
 ### Archivo y nombre
@@ -66,14 +73,16 @@ Orientación:  ( Horizontal ▾ )
 - Al cargar un collage, "Duplicar" se marca si el id empieza con `2x` y la orientación sale de la carpeta.
 
 ### Guardar como nuevo
+- Solo con un collage guardado abierto: hace una copia con otro nombre. Con un collage nuevo o el
+  antiguo, **Guardar** ya lo crea (y el botón redondo hace lo mismo).
 - El nombre es obligatorio. Si ya existe un collage con ese id en esa orientación, no se guarda y se
   avisa nombrando el collage con el que choca (su `name` y su orientación).
 - Tampoco se puede usar un id que ya tiene una plantilla de serie (`template/collage/`, en cualquier
   orientación), porque Photobooth busca primero en `private/` y la taparía. Se avisa con el nombre de la plantilla.
 
-### Guardar (sobrescribe el collage cargado)
-- Desactivado si no hay collage cargado o si el cargado es `collage.json (antiguo)`; para ese solo
-  existe "Guardar como nuevo".
+### Guardar
+- Con un collage nuevo o `collage.json (antiguo)` abierto, crea el collage (como "Guardar como nuevo").
+- Con un collage guardado abierto, lo sobrescribe:
 - Si se cambió el Nombre, se marcó o desmarcó "Duplicar", o se cambió la orientación, el archivo cambia
   de nombre o de carpeta: `boda` → `boda-ana`, `2x-boda` ↔ `boda`, `landscape/` ↔ `portrait/`.
   - Si el destino ya existe (otro collage), no se guarda y se avisa nombrando ese collage.

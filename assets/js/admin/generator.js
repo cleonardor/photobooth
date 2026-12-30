@@ -10,21 +10,70 @@ $(function () {
     const canDelete = $('#configuration_form').data('can-save') === 1;
     $('#deleteCollage').prop('disabled', !canDelete).toggleClass('opacity-50', !canDelete);
     validateCollageName();
+    trackUnsavedChanges();
 });
+
+// Unsaved changes: set by any edit in the settings, cleared when the form is submitted
+let generatorDirty = false;
+
+function trackUnsavedChanges() {
+    const settings = document.querySelector('.result_positions');
+    const markDirty = function (event) {
+        if (event.target && event.target.id !== 'collage_list') {
+            generatorDirty = true;
+        }
+    };
+    // Capture phase: the image pickers dispatch a 'change' event that does not bubble
+    settings.addEventListener('input', markDirty, true);
+    settings.addEventListener('change', markDirty, true);
+    window.addEventListener('beforeunload', function (event) {
+        if (generatorDirty) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
+}
+
+function confirmDiscardChanges() {
+    if (!generatorDirty) {
+        return true;
+    }
+    if (!window.confirm($('#configuration_form').data('confirm-discard'))) {
+        return false;
+    }
+    generatorDirty = false;
+    return true;
+}
+
+function submitGeneratorForm() {
+    generatorDirty = false;
+    $('#configuration_form').trigger('submit');
+}
+
+// Save writes to the open collage, or creates it when the editor holds a new (or old collage.json) one
+function defaultSaveAction() {
+    return $('#configuration_form').data('can-save') === 1 ? 'save' : 'save_as';
+}
 
 // triggers
 $(window).on('resize', changeGeneralSetting);
 $('[data-trigger=\'general\']').change(changeGeneralSetting);
 $('[data-trigger=\'image\']').change(handleInputUpdate);
 $('input[name=\'collage_name\']').on('input', validateCollageName);
-$('#loadCollage').click(function () {
-    const ref = $('#collage_list').val();
-    if (ref) {
-        window.location.search = '?layout=' + encodeURIComponent(ref);
+// Picking a collage in the list opens it; "New collage" (empty value) starts a blank one
+$('#collage_list').change(function () {
+    const list = $(this);
+    if (!confirmDiscardChanges()) {
+        list.val($('#loaded_ref').val());
+        return;
     }
+    const ref = list.val();
+    window.location.search = ref ? '?layout=' + encodeURIComponent(ref) : '';
 });
 $('#newCollage').click(function () {
-    window.location.search = '';
+    if (confirmDiscardChanges()) {
+        window.location.search = '';
+    }
 });
 $('#deleteCollage').click(function () {
     const form = $('#configuration_form');
@@ -33,10 +82,10 @@ $('#deleteCollage').click(function () {
     }
     form.find('input[name=\'action\']').val('delete');
     form.find('input[name=\'original-ref\']').val($('#loaded_ref').val());
-    form.trigger('submit');
+    submitGeneratorForm();
 });
 $('#saveCollage').click(function () {
-    saveConfiguration('save');
+    saveConfiguration(defaultSaveAction());
 });
 $('#saveCollageAsNew').click(function () {
     saveConfiguration('save_as');
@@ -63,8 +112,9 @@ function validateCollageName() {
     const invalid = collageNameStartsWith2x();
     const canSave = $('#configuration_form').data('can-save') === 1;
     $('#collage_name_error').toggleClass('hidden', !invalid);
-    $('#saveCollageAsNew').prop('disabled', invalid).toggleClass('opacity-50', invalid);
-    $('#saveCollage')
+    // Save as new only makes a copy of a saved collage; for a new one Save already creates it
+    $('#saveCollage').prop('disabled', invalid).toggleClass('opacity-50', invalid);
+    $('#saveCollageAsNew')
         .prop('disabled', invalid || !canSave)
         .toggleClass('opacity-50', invalid || !canSave);
 }
@@ -489,6 +539,7 @@ function calculateImgDimensions(width, height, angle, aspect_ratio, times, best_
 $('#addImage').click(function () {
     const layout_settings = $('#layout_containers').find('div[data-picture^=\'picture-\']:hidden:first');
     layout_settings.removeClass('hidden');
+    generatorDirty = true;
     const img_id = layout_settings.data('picture');
     $('#' + img_id).removeClass('hidden');
     updateRemoveButtons();
@@ -499,6 +550,7 @@ $('#addImage').click(function () {
 function hideImage(containerId) {
     $('div[data-picture=\'' + containerId + '\'').addClass('hidden');
     $('div#' + containerId).addClass('hidden');
+    generatorDirty = true;
     updateRemoveButtons();
     changeGeneralSetting();
 }
@@ -563,7 +615,7 @@ function saveConfiguration(action) {
     form.find('input[name=\'collage-orientation\']').val($('select[name=\'collage_orientation\']').val());
     form.find('input[name=\'collage-duplicate\']').val(duplicate ? '1' : '0');
     form.find('input[name=\'original-ref\']').val(action === 'save' ? $('#loaded_ref').val() : '');
-    form.trigger('submit');
+    submitGeneratorForm();
 }
 
 function customStringify(configuration) {
