@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Photobooth Team" /><link rel="canonical" href="https://photoboothproject.github.io/superpowers/specs/2026-12-16-custom-collages-design/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Varios collages custom en el generador — diseño - Photobooth Project</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../assets/css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Varios collages custom en el generador \u2014 dise\u00f1o";
+        var mkdocs_page_input_path = "superpowers/specs/2026-12-16-custom-collages-design.md";
+        var mkdocs_page_url = "/superpowers/specs/2026-12-16-custom-collages-design/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/yaml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/rust.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> Photobooth Project
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../news/">News & Releases</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Install & Setup</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/prerequisites/">Prerequisites</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/supported_platformscand_cameras/">Supported Platforms and Cameras</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/setup_wizard/">Photobooth Setup Wizard</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/install-debian/">Install on Debian</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/install-nginx/">Enable PHP in nginx</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/install-windows/">Install on Windows</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Upgrade & Maintenance</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../update/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../update/update-linux/">Update on Linux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../changelog/">Changelog</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../security/">Security Policy</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Troubleshooting & Tutorials</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/">FAQ</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/remote-storage/">FTP/SFTP uploads</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/preview/">Preview and live background</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/pi-camera/">Pi Camera setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/custom-collage/">Custom collage design</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/kiosk-mode/">Kiosk mode</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/hide-cursor/">Hide cursor & screen blanking</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/screensaver/">Screensaver</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/tutorials/">Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/remote-button/">Remote Buttons</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/usb-sync/">USB Sync & Move2USB</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/printer-troubleshooting/">Printer Troubleshooting</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/gphoto2-troubleshooting/">gphoto2 Troubleshooting</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/go2rtc-troubleshooting/">GO2RTC Troubleshooting</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/ai-themes/">AI Themes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/icons/">Custom Icons</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Customize & Extend</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/sounds/">Sounds</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/themes/">Themes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/styles/">CSS styles</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripts/">Scripts</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Community</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="" href="https://t.me/PhotoboothGroup">Chat on Telegram</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../code_of_conduct/">Contributor Covenant Code of Conduct</a>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="https://crowdin.com/project/photobooth">Translate Photobooth</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../contributing/">Contribute to Photobooth</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../contributing-docs/">Contribute to the docs</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../donation/">Donation</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">Photobooth Project</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Varios collages custom en el generador — diseño</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/PhotoboothProject/photobooth/blob/dev/docs/superpowers/specs/2026-12-16-custom-collages-design.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="varios-collages-custom-en-el-generador-diseno">Varios collages custom en el generador — diseño</h1>
+<h2 id="intencion">Intención</h2>
+<p>El generador de collage (Admin → Generator) solo guarda un collage, en <code>private/collage.json</code>, y cada
+guardado pisa el anterior. Queremos crear varios collages custom, cada uno con nombre, y poder
+volver a abrir cualquiera para editarlo. Es solo para la instalación del usuario. Si más adelante se
+manda como PR al proyecto oficial, se ajusta entonces.</p>
+<h2 id="lo-que-ya-existe-y-no-se-toca">Lo que ya existe y no se toca</h2>
+<ul>
+<li>Photobooth ya lista y usa los JSON de <code>private/collage/layouts/&lt;orientación&gt;/</code>: aparecen en el
+  selector de layouts de Admin y en el selector de los invitados (<code>api/getCollageLayouts.php</code>,
+  <code>Collage::getCollageConfigPath</code>). El id de un layout es el nombre del archivo sin <code>.json</code>.</li>
+<li>El campo <code>name</code> del JSON es el nombre que se muestra en esos selectores.</li>
+<li>Un layout es "tira 2x" (fotos duplicadas, línea de corte, texto repetido) cuando su id empieza
+  con <code>2x</code> (<code>src/Collage.php</code>). El número de huecos tiene que ser par.</li>
+<li><code>Collage::calculateLimit()</code> calcula el número de fotos de un layout (2x y placeholder incluidos).</li>
+</ul>
+<h2 id="objetivos">Objetivos</h2>
+<ul>
+<li>Guardar varios collages con nombre, cada uno en su orientación.</li>
+<li>Cargar cualquiera en el generador, editarlo y guardarlo de nuevo.</li>
+<li>Opción "Duplicar fotos (tira 2x)" con validación de número par de huecos.</li>
+<li>Dejar de usar <code>private/collage.json</code> en el generador.</li>
+<li>Poder quitar fotos del collage desde el generador.</li>
+</ul>
+<h2 id="no-objetivos">No objetivos</h2>
+<ul>
+<li>No cambiar <code>src/Collage.php</code> ni cómo se genera el collage.</li>
+<li>No cambiar <code>api/getCollageLayouts.php</code> ni los selectores de Admin o de los invitados.</li>
+<li>No editar las plantillas de serie (<code>template/collage/</code>).</li>
+</ul>
+<h2 id="anti-objetivos">Anti-objetivos</h2>
+<ul>
+<li>Un cambio de nombre de archivo que deje la configuración de Admin apuntando a un layout que ya no existe.</li>
+<li>Perder el <code>collage.json</code> que el usuario ya tiene.</li>
+</ul>
+<h2 id="enfoques-considerados-2x">Enfoques considerados (2x)</h2>
+<ul>
+<li><strong>A. Campo <code>"duplicate": true</code> en el JSON.</strong> Nombre de archivo libre y opción explícita, pero toca 4
+  sitios de <code>src/Collage.php</code>.</li>
+<li><strong>B. El generador pone el prefijo <code>2x-</code> al nombre del archivo.</strong> No toca el código que genera el
+  collage. La opción depende del nombre del archivo. <strong>Elegida por el usuario</strong> (menos cambios).</li>
+</ul>
+<h2 id="diseno">Diseño</h2>
+<h3 id="lo-que-ve-el-usuario-parte-de-arriba-del-generador">Lo que ve el usuario (parte de arriba del generador)</h3>
+<pre><code>Collages guardados: [ Collage nuevo / Horizontal ▸ Boda Ana ▾ ]
+Editando: Boda Ana
+[Nuevo] [Eliminar]
+Nombre:       [ Boda Ana               ]
+Orientación:  ( Horizontal ▾ )
+[x] Duplicar fotos (tira 2x)
+                                   [Guardar]  [Guardar como nuevo]
+</code></pre>
+<ul>
+<li>La lista empieza con "Collage nuevo" y agrupa los guardados por orientación (Horizontal / Vertical),
+  con el <code>name</code> de cada collage (el id si no tiene). Si existe <code>private/collage.json</code>, aparece como
+  "collage.json (antiguo)".</li>
+<li><strong>Elegir un collage en la lista lo abre</strong> (no hay botón Cargar). "Collage nuevo" o <strong>Nuevo</strong> dejan
+  el generador en blanco. Debajo de la lista, "Editando: <nombre>" o "Collage nuevo" dice qué está abierto.</li>
+<li><strong>Eliminar</strong> borra el collage abierto; desactivado con un collage nuevo o el antiguo.</li>
+<li>Si hay cambios sin guardar (ajustes, fotos añadidas o quitadas), cambiar de collage, pulsar Nuevo o
+  salir de la página pide confirmación ("Tienes cambios sin guardar. ¿Descartarlos?").</li>
+<li>Abrir el generador empieza en blanco. La URL lleva el collage abierto (<code>?layout=&lt;orientación&gt;/&lt;id&gt;</code>),
+  así que después de guardar se vuelve a abrir el mismo collage.</li>
+</ul>
+<h3 id="archivo-y-nombre">Archivo y nombre</h3>
+<ul>
+<li>Ruta: <code>private/collage/layouts/&lt;orientation&gt;/&lt;id&gt;.json</code> (crea las carpetas si no existen).</li>
+<li><code>id</code> = nombre pasado a minúsculas, sin acentos, con lo que no sea <code>a-z0-9</code> cambiado por <code>-</code>.
+  Con "Duplicar" marcado: <code>2x-&lt;id&gt;</code>. Sin marcar: <code>&lt;id&gt;</code>. Solo la casilla decide si es tira 2x.</li>
+<li><strong>El nombre no puede empezar con "2x"</strong> (tampoco "2×" ni "２ｘ"), porque el prefijo <code>2x</code> del
+  archivo es lo que marca la tira 2x. Mientras empiece así, sale un aviso debajo del campo y los
+  botones de guardar se desactivan; el servidor también lo rechaza.</li>
+<li>El id siempre sale del Nombre y de la casilla "Duplicar": cambiar el <strong>Nombre</strong> de un collage ya
+  guardado también cambia el nombre del archivo. Así el nombre que ve el usuario y el archivo
+  siempre coinciden, y un choque de nombres se puede explicar con el nombre visible.</li>
+<li>Al cargar un collage, "Duplicar" se marca si el id empieza con <code>2x</code> y la orientación sale de la carpeta.</li>
+</ul>
+<h3 id="guardar-como-nuevo">Guardar como nuevo</h3>
+<ul>
+<li>Solo con un collage guardado abierto: hace una copia con otro nombre. Con un collage nuevo o el
+  antiguo, <strong>Guardar</strong> ya lo crea (y el botón redondo hace lo mismo).</li>
+<li>El nombre es obligatorio. Si ya existe un collage con ese id en esa orientación, no se guarda y se
+  avisa nombrando el collage con el que choca (su <code>name</code> y su orientación).</li>
+<li>Tampoco se puede usar un id que ya tiene una plantilla de serie (<code>template/collage/</code>, en cualquier
+  orientación), porque Photobooth busca primero en <code>private/</code> y la taparía. Se avisa con el nombre de la plantilla.</li>
+</ul>
+<h3 id="guardar">Guardar</h3>
+<ul>
+<li>Con un collage nuevo o <code>collage.json (antiguo)</code> abierto, crea el collage (como "Guardar como nuevo").</li>
+<li>Con un collage guardado abierto, lo sobrescribe:</li>
+<li>Si se cambió el Nombre, se marcó o desmarcó "Duplicar", o se cambió la orientación, el archivo cambia
+  de nombre o de carpeta: <code>boda</code> → <code>boda-ana</code>, <code>2x-boda</code> ↔ <code>boda</code>, <code>landscape/</code> ↔ <code>portrait/</code>.</li>
+<li>Si el destino ya existe (otro collage), no se guarda y se avisa nombrando ese collage.</li>
+<li>Se escribe el archivo nuevo y se borra el viejo.</li>
+<li>Si el id cambió, en la configuración de Admin se reemplaza el id viejo por el nuevo en
+    <code>collage.layout</code> (solo si Admin usa la orientación de la que venía el collage) y en
+    <code>collage.layouts_enabled</code> (si queda otro collage con el id viejo en la otra orientación, se
+    mantiene el viejo y se añade el nuevo).</li>
+<li>No se puede cambiar la orientación del collage activo en Admin (se avisa), igual que no se
+    puede eliminar.</li>
+</ul>
+<h3 id="validacion-2x">Validación 2x</h3>
+<ul>
+<li>Con "Duplicar" marcado, el número de huecos del collage tiene que ser par. Si no, no se guarda y se
+  avisa. Se valida en el navegador antes de enviar y otra vez en el servidor.</li>
+</ul>
+<h3 id="despues-de-guardar">Después de guardar</h3>
+<ul>
+<li>Si el collage guardado es el activo en Admin (<code>collage.layout</code> = id), se recalcula el número de fotos
+  con <code>Collage::calculateLimit()</code> y se guarda la configuración (como hace <code>api/admin.php</code>). Reemplaza el
+  cálculo propio que hoy hace <code>admin/generator/index.php</code> para <code>collage.json</code>.</li>
+</ul>
+<h3 id="eliminar">Eliminar</h3>
+<ul>
+<li>Pide confirmación. Si el collage es el activo en Admin (<code>collage.layout</code>), no se elimina y se avisa.
+  Si está en <code>collage.layouts_enabled</code>, se quita de esa lista.</li>
+<li><code>collage.json (antiguo)</code> no se puede eliminar desde aquí.</li>
+</ul>
+<h3 id="quitar-fotos">Quitar fotos</h3>
+<ul>
+<li>Hoy cada foto del generador ya trae un botón "−" (<code>admin/generator/index.php:604-606</code>), pero nunca se
+  ve (su contenedor tiene la clase <code>hidden</code>) y su <code>onclick</code> lleva comillas escapadas que no funcionan.
+  <code>hideImage()</code> en <code>assets/js/admin/generator.js</code> ya oculta la foto y su vista previa, y al guardar solo
+  se guardan las fotos visibles (<code>div.image_layout:visible</code>).</li>
+<li>Cambio: mostrar ese botón en cada foto y arreglar el <code>onclick</code>. Al quitar una foto desaparece de los
+  ajustes y de la vista previa, y no se guarda.</li>
+<li>No se puede quitar la última foto que queda (el botón se oculta cuando solo hay una).</li>
+<li>Al pulsar "Añadir foto" después de quitar una, reaparece el primer hueco libre. Si fue uno del medio,
+  vuelve en esa posición. El orden de las fotos en el JSON es el orden en pantalla (importa en los 2x:
+  la primera mitad es la original y la segunda, la copia).</li>
+<li>La validación de número par (2x) cuenta las fotos visibles al guardar.</li>
+</ul>
+<h3 id="collagejson">collage.json</h3>
+<ul>
+<li>El generador ya no lo escribe. Solo se puede abrir para "Guardar como nuevo".</li>
+<li>Si Admin sigue con <code>collage.layout = collage.json</code>, el collage se sigue generando igual (no se toca
+  <code>src/Collage.php</code>).</li>
+</ul>
+<h2 id="restricciones">Restricciones</h2>
+<ul>
+<li>PHP 8.4, el JS del generador en <code>assets/js/admin/generator.js</code> (revisar si hay que compilar los assets).</li>
+<li>Validar en el servidor el id y la orientación (sin <code>/</code>, <code>\</code>, <code>..</code>; orientación en <code>landscape|portrait</code>)
+  para que no se pueda escribir fuera de <code>private/collage/layouts</code>.</li>
+<li>El usuario escribe los comandos a mano en la laptop; los cambios llegan por la imagen Docker de
+  <code>docker-wsl-camera</code>.</li>
+</ul>
+<h2 id="decisiones-mias-el-usuario-puede-corregirlas">Decisiones mías (el usuario puede corregirlas)</h2>
+<ul>
+<li>Un nombre que ya existe se rechaza (diciendo con qué collage choca) en lugar de preguntar si se sobrescribe.</li>
+<li>No se puede eliminar el collage activo.</li>
+<li>Textos nuevos en <code>resources/lang/en.json</code> y <code>es.json</code>.</li>
+<li>La lógica de archivos (listar, guardar, renombrar, eliminar, actualizar la configuración) va en una
+  clase propia con tests unitarios, y <code>admin/generator/index.php</code> solo la llama.</li>
+</ul>
+<h2 id="para-quien-lo-construya">Para quien lo construya</h2>
+<ul>
+<li>Cómo enviar las acciones (Guardar / Guardar como nuevo / Eliminar) desde el formulario actual del generador.</li>
+<li>Detalles de la interfaz siguiendo el estilo actual del generador.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/PhotoboothProject/photobooth" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>

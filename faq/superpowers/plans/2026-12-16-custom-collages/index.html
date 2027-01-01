@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" >
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="author" content="Photobooth Team" /><link rel="canonical" href="https://photoboothproject.github.io/superpowers/plans/2026-12-16-custom-collages/" />
+      <link rel="shortcut icon" href="../../../img/favicon.ico" />
+    <title>Varios collages custom en el generador — plan de implementación - Photobooth Project</title>
+    <link rel="stylesheet" href="../../../css/theme.css" />
+    <link rel="stylesheet" href="../../../css/theme_extra.css" />
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" />
+        <link href="../../../assets/css/extra.css" rel="stylesheet" />
+    
+      <script>
+        // Current page data
+        var mkdocs_page_name = "Varios collages custom en el generador \u2014 plan de implementaci\u00f3n";
+        var mkdocs_page_input_path = "superpowers/plans/2026-12-16-custom-collages.md";
+        var mkdocs_page_url = "/superpowers/plans/2026-12-16-custom-collages/";
+      </script>
+    
+    <!--[if lt IE 9]>
+      <script src="../../../js/html5shiv.min.js"></script>
+    <![endif]-->
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/yaml.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/rust.min.js"></script>
+      <script>hljs.highlightAll();</script> 
+</head>
+
+<body class="wy-body-for-nav" role="document">
+
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side stickynav">
+    <div class="wy-side-scroll">
+      <div class="wy-side-nav-search">
+          <a href="../../.." class="icon icon-home"> Photobooth Project
+        </a><div role="search">
+  <form id ="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+      <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" title="Type search term here" />
+  </form>
+</div>
+      </div>
+
+      <div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../..">Home</a>
+                </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../news/">News & Releases</a>
+                </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Install & Setup</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/prerequisites/">Prerequisites</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/supported_platformscand_cameras/">Supported Platforms and Cameras</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/setup_wizard/">Photobooth Setup Wizard</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/install-debian/">Install on Debian</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/install-nginx/">Enable PHP in nginx</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../install/install-windows/">Install on Windows</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Upgrade & Maintenance</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../update/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../update/update-linux/">Update on Linux</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../changelog/">Changelog</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../security/">Security Policy</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Troubleshooting & Tutorials</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/">FAQ</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/remote-storage/">FTP/SFTP uploads</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/preview/">Preview and live background</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/pi-camera/">Pi Camera setup</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/custom-collage/">Custom collage design</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/kiosk-mode/">Kiosk mode</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/hide-cursor/">Hide cursor & screen blanking</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/screensaver/">Screensaver</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/tutorials/">Tutorials</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/remote-button/">Remote Buttons</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/usb-sync/">USB Sync & Move2USB</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/printer-troubleshooting/">Printer Troubleshooting</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/gphoto2-troubleshooting/">gphoto2 Troubleshooting</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/go2rtc-troubleshooting/">GO2RTC Troubleshooting</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/ai-themes/">AI Themes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../faq/icons/">Custom Icons</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Customize & Extend</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/">Overview</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/sounds/">Sounds</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/themes/">Themes</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../customizing/styles/">CSS styles</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../scripts/">Scripts</a>
+                  </li>
+              </ul>
+              <p class="caption"><span class="caption-text">Community</span></p>
+              <ul>
+                  <li class="toctree-l1"><a class="" href="https://t.me/PhotoboothGroup">Chat on Telegram</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../code_of_conduct/">Contributor Covenant Code of Conduct</a>
+                  </li>
+                  <li class="toctree-l1"><a class="" href="https://crowdin.com/project/photobooth">Translate Photobooth</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../contributing/">Contribute to Photobooth</a>
+                  </li>
+                  <li class="toctree-l1"><a class="reference internal" href="../../../contributing-docs/">Contribute to the docs</a>
+                  </li>
+              </ul>
+              <ul>
+                <li class="toctree-l1"><a class="reference internal" href="../../../donation/">Donation</a>
+                </li>
+              </ul>
+      </div>
+    </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap">
+      <nav class="wy-nav-top" role="navigation" aria-label="Mobile navigation menu">
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../..">Photobooth Project</a>
+        
+      </nav>
+      <div class="wy-nav-content">
+        <div class="rst-content"><div role="navigation" aria-label="breadcrumbs navigation">
+  <ul class="wy-breadcrumbs">
+    <li><a href="../../.." class="icon icon-home" aria-label="Docs"></a></li>
+      <li class="breadcrumb-item active">Varios collages custom en el generador — plan de implementación</li>
+    <li class="wy-breadcrumbs-aside">
+          <a href="https://github.com/PhotoboothProject/photobooth/blob/dev/docs/superpowers/plans/2026-12-16-custom-collages.md" class="icon icon-github"> Edit on GitHub</a>
+    </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+            <div class="section" itemprop="articleBody">
+              
+                <h1 id="varios-collages-custom-en-el-generador-plan-de-implementacion">Varios collages custom en el generador — plan de implementación</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> Que el generador de collage (Admin → Generator) guarde, cargue, renombre y elimine varios collages custom con nombre en <code>private/collage/layouts/&lt;orientación&gt;/</code>, con opción 2x y botón para quitar fotos.</p>
+<p><strong>Architecture:</strong> La lógica de archivos va en una clase nueva <code>Photobooth\Service\CustomCollageService</code> (sin dependencias globales, testeable con un directorio temporal). <code>admin/generator/index.php</code> solo lee la petición, llama al servicio y actualiza la configuración de Admin. <code>assets/js/admin/generator.js</code> añade los controles y la validación en el navegador. No se toca <code>src/Collage.php</code> ni <code>api/getCollageLayouts.php</code>.</p>
+<p><strong>Tech Stack:</strong> PHP 8.4, PHPUnit (en <code>tools/phpunit</code>), jQuery, gulp (compila <code>assets/js</code> a <code>resources/js</code>), Docker (<code>webdevops/php-apache:8.4</code>).</p>
+<p><strong>Spec:</strong> <code>docs/superpowers/specs/2026-12-16-custom-collages-design.md</code></p>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li>No modificar <code>src/Collage.php</code>, <code>api/getCollageLayouts.php</code> ni <code>template/collage/</code>.</li>
+<li>Ruta de guardado: <code>private/collage/layouts/&lt;orientation&gt;/&lt;id&gt;.json</code>, <code>orientation</code> ∈ <code>landscape|portrait</code>.</li>
+<li><code>id</code> = slug del Nombre (<code>a-z0-9</code> y <code>-</code>). Con "Duplicar": empieza con <code>2x</code>. Sin "Duplicar": nunca empieza con <code>2x</code>.</li>
+<li><strong>Cambio posterior (16 dic):</strong> el Nombre no puede empezar con <code>2x</code> (aviso bajo el campo, guardar desactivado, <code>error_name_2x</code> en el servidor); solo la casilla "Duplicar" añade <code>2x-</code>. Lo que este plan dice sobre forzar la casilla con nombres <code>2x</code> quedó reemplazado.</li>
+<li>El campo <code>name</code> del JSON guarda el Nombre tal como lo escribió el usuario.</li>
+<li>El generador no vuelve a escribir <code>private/collage.json</code>. Solo se puede abrir para "Guardar como nuevo".</li>
+<li>Textos nuevos en <code>resources/lang/en.json</code> y <code>resources/lang/es.json</code>, con prefijo <code>collage:generator:</code>.</li>
+<li>No hay PHP en el Mac: todos los comandos PHP corren en Docker (ver "Entorno de tests" en la Task 1).</li>
+<li>Los commits llevan al final: <code>Co-Authored-By: Claude Opus 5.5 &lt;noreply@anthropic.com&gt;</code>.</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ol>
+<li>Nombre con acentos, espacios o símbolos ("Navidad 2 + 2 (Option 1)", "Boda Ñandú") → id legible (<code>navidad-2-2-option-1</code>, <code>boda-nandu</code>). Un nombre que solo tiene símbolos ("+++") se rechaza. — Task 1.</li>
+<li>Nombre que empieza con "2x" ("2x4 Boda") enviado con <code>duplicate=false</code> (p. ej. la casilla se desbloqueó a mano) → id <code>2x4-boda</code> y se aplica la validación de número par igual que con la casilla marcada. — Task 1 y Task 2.</li>
+<li>Guardar un collage sin cambiar nada (mismo id y misma orientación) → sobrescribe en el sitio, no da error de "ya existe" consigo mismo. — Task 2.</li>
+<li>Una petición con <code>../</code> u orientación inválida → se rechaza, no escribe fuera de <code>private/collage/layouts</code>. — Task 1 y Task 2.</li>
+<li>Renombrar el collage activo en Admin → <code>collage.layout</code> y <code>collage.layouts_enabled</code> apuntan al id nuevo, y el número de fotos se recalcula. — Task 3 y Task 4.</li>
+</ol>
+<hr />
+<h3 id="task-1-customcollageservice-ids-validacion-listar-y-cargar">Task 1: <code>CustomCollageService</code>: ids, validación, listar y cargar</h3>
+<p><strong>Files:</strong>
+- Create: <code>src/Service/CustomCollageService.php</code>
+- Create: <code>src/Exception/CustomCollageException.php</code> (si <code>src/Exception/</code> no existe, créala)
+- Test: <code>tests/Unit/Service/CustomCollageServiceTest.php</code></p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  - <code>final class CustomCollageException extends \RuntimeException</code> con <code>__construct(string $translationKey, array $context = [])</code>, <code>getTranslationKey(): string</code>, <code>getContext(): array</code>. El mensaje (<code>getMessage()</code>) es la clave de traducción.
+  - <code>final class CustomCollageService</code>
+    - <code>public const ORIENTATIONS = ['landscape', 'portrait'];</code>
+    - <code>public function __construct(string $layoutsDir)</code>. Ruta absoluta de <code>private/collage/layouts</code>.
+    - <code>public static function slugify(string $name): string</code>
+    - <code>public static function forcesDuplicate(string $name): bool</code>. Devuelve <code>true</code> si <code>slugify($name)</code> empieza con <code>2x</code>.
+    - <code>public static function buildId(string $name, bool $duplicate): string</code>. Lanza <code>CustomCollageException('collage:generator:error_invalid_name')</code> si el slug queda vacío.
+    - <code>public function list(): array</code>. Lista de <code>['orientation' =&gt; string, 'id' =&gt; string, 'name' =&gt; string]</code>, ordenada por orientación (<code>landscape</code> primero) y después por <code>name</code> (<code>strnatcasecmp</code>). <code>name</code> = campo <code>name</code> del JSON, o el id si no hay. Ignora los archivos que no son JSON válido.
+    - <code>public function load(string $orientation, string $id): array</code>. Devuelve el JSON decodificado. Lanza <code>CustomCollageException('collage:generator:error_not_found')</code> si no existe.
+    - <code>public function path(string $orientation, string $id): string</code>. Valida y devuelve la ruta. Lanza <code>CustomCollageException('collage:generator:error_invalid_request')</code> si la orientación no está en <code>ORIENTATIONS</code> o si el id no cumple <code>^[a-z0-9][a-z0-9-]*$</code>.</p>
+<p><strong>Entorno de tests</strong> (una sola vez, desde la raíz del repo; <code>vendor/</code> y <code>tools/*/vendor</code> están en <code>.gitignore</code>):</p>
+<pre><code class="language-bash">docker run --rm -v &quot;$PWD&quot;:/app -w /app composer:2 sh -c &quot;composer install --ignore-platform-reqs --no-scripts -q &amp;&amp; composer install --working-dir=tools/phpunit --ignore-platform-reqs -q&quot;
+</code></pre>
+<p>Comando de tests (<code>$PHPUNIT</code> en el resto del plan):</p>
+<pre><code class="language-bash">docker run --rm -v &quot;$PWD&quot;:/app -w /app webdevops/php-apache:8.4 php tools/phpunit/vendor/bin/phpunit
+</code></pre>
+<ul>
+<li>[ ] <strong>Step 1: Escribir los tests que fallan</strong></li>
+</ul>
+<p><code>tests/Unit/Service/CustomCollageServiceTest.php</code>, namespace <code>Photobooth\Tests\Unit\Service</code>. Cada test crea su propio directorio temporal (<code>sys_get_temp_dir() . '/cc-' . uniqid()</code>) y lo borra en <code>tearDown</code>.</p>
+<pre><code class="language-php">#[DataProvider('slugProvider')]
+public function testSlugify(string $name, string $expected): void
+{
+    $this-&gt;assertSame($expected, CustomCollageService::slugify($name));
+}
+public static function slugProvider(): array
+{
+    return [
+        ['Navidad 2 + 2 (Option 1)', 'navidad-2-2-option-1'],
+        ['Boda Ñandú', 'boda-nandu'],
+        ['  Mi   Collage  ', 'mi-collage'],
+        ['+++', ''],
+    ];
+}
+
+#[DataProvider('idProvider')]
+public function testBuildId(string $name, bool $duplicate, string $expected): void
+{
+    $this-&gt;assertSame($expected, CustomCollageService::buildId($name, $duplicate));
+}
+public static function idProvider(): array
+{
+    return [
+        ['Boda Ana', false, 'boda-ana'],
+        ['Boda Ana', true, '2x-boda-ana'],
+        ['2x4 Boda', true, '2x4-boda'],
+        ['2x4 Boda', false, '2x4-boda'],
+        ['2x Boda', true, '2x-boda'],
+    ];
+}
+
+public function testForcesDuplicate(): void
+// forcesDuplicate('2x4 Boda') true; forcesDuplicate('2X Boda') true; forcesDuplicate('Boda 2x') false
+
+public function testBuildIdRejectsEmptySlug(): void
+{
+    $this-&gt;expectException(CustomCollageException::class);
+    $this-&gt;expectExceptionMessage('collage:generator:error_invalid_name');
+    CustomCollageService::buildId('+++', false);
+}
+
+public function testListReadsBothOrientationsSortedByName(): void
+// escribe landscape/b.json {&quot;name&quot;:&quot;Zeta&quot;,&quot;layout&quot;:[]}, landscape/a.json {&quot;layout&quot;:[]},
+// portrait/c.json {&quot;name&quot;:&quot;Alfa&quot;,&quot;layout&quot;:[]}, landscape/rota.json &quot;no json&quot;
+// assertSame([
+//   ['orientation'=&gt;'landscape','id'=&gt;'a','name'=&gt;'a'],
+//   ['orientation'=&gt;'landscape','id'=&gt;'b','name'=&gt;'Zeta'],
+//   ['orientation'=&gt;'portrait','id'=&gt;'c','name'=&gt;'Alfa'],
+// ], $service-&gt;list());
+
+public function testListOnMissingDirectoryIsEmpty(): void      // assertSame([], ...)
+public function testLoadReturnsDecodedJson(): void             // load('landscape','a') === ['layout'=&gt;[]]
+public function testLoadMissingThrowsNotFound(): void          // mensaje 'collage:generator:error_not_found'
+
+#[DataProvider('badPathProvider')]
+public function testPathRejectsInvalidInput(string $orientation, string $id): void
+// expectExceptionMessage('collage:generator:error_invalid_request')
+public static function badPathProvider(): array
+{
+    return [['landscape', '../x'], ['landscape', 'a/b'], ['diagonal', 'a'], ['landscape', ''], ['landscape', 'A']];
+}
+</code></pre>
+<ul>
+<li>[ ] <strong>Step 2: Ejecutar los tests y verificar que fallan</strong></li>
+</ul>
+<p>Run: <code>$PHPUNIT --filter CustomCollageServiceTest</code>
+Expected: FAIL con <code>Class "Photobooth\Service\CustomCollageService" not found</code>.</p>
+<ul>
+<li>[ ] <strong>Step 3: Implementar <code>CustomCollageException</code> y <code>CustomCollageService</code> (métodos de arriba)</strong></li>
+</ul>
+<p><code>slugify</code>: transliterar con <code>iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', ...)</code> (si devuelve <code>false</code>, usar el texto original). En Alpine/musl <code>iconv</code> translitera mal, pero la imagen es Debian 12. Después, minúsculas, cambiar <code>[^a-z0-9]+</code> por <code>-</code> y quitar los <code>-</code> de los extremos.
+<code>buildId</code>: <code>$slug = slugify($name)</code>. Vacío → excepción. Si <code>$slug</code> empieza con <code>2x</code> se queda igual (con o sin duplicate). Si no: con duplicate <code>'2x-' . $slug</code>, sin duplicate <code>$slug</code>.</p>
+<ul>
+<li>[ ] <strong>Step 4: Ejecutar los tests y verificar que pasan</strong></li>
+</ul>
+<p>Run: <code>$PHPUNIT --filter CustomCollageServiceTest</code>
+Expected: PASS (todos).</p>
+<ul>
+<li>[ ] <strong>Step 5: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add src/Service/CustomCollageService.php src/Exception/CustomCollageException.php tests/Unit/Service/CustomCollageServiceTest.php
+git commit -m &quot;feat: add CustomCollageService with ids, listing and loading&quot;
+</code></pre>
+<hr />
+<h3 id="task-2-customcollageservice-guardar-renombrar-y-eliminar">Task 2: <code>CustomCollageService</code>: guardar, renombrar y eliminar</h3>
+<p><strong>Files:</strong>
+- Modify: <code>src/Service/CustomCollageService.php</code>
+- Test: <code>tests/Unit/Service/CustomCollageServiceTest.php</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>buildId</code>, <code>path</code>, <code>load</code> y <code>CustomCollageException</code> de la Task 1.
+- Produces:
+  - <code>public function save(array $collage, string $name, string $orientation, bool $duplicate, ?string $originalOrientation = null, ?string $originalId = null): array</code>. Devuelve <code>['orientation' =&gt; string, 'id' =&gt; string]</code>.
+    - <code>$collage</code> es el JSON del generador. Se guarda con <code>name</code> = <code>$name</code> (sin espacios en los extremos) y <code>JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE</code>.
+    - Nombre vacío después de <code>trim</code> → <code>CustomCollageException('collage:generator:error_invalid_name')</code>.
+    - Primero <code>$duplicate = $duplicate || self::forcesDuplicate($name)</code>.
+    - <code>$duplicate</code> y un número impar de elementos en <code>$collage['layout']</code> (o <code>layout</code> vacío) → <code>CustomCollageException('collage:generator:error_odd_images')</code>.
+    - Destino = <code>path($orientation, buildId($name, $duplicate))</code>. Si existe y no es el original → <code>CustomCollageException('collage:generator:error_exists', ['name' =&gt; &lt;name del existente&gt;, 'orientation' =&gt; $orientation])</code>.
+    - Con original (<code>$originalId !== null</code>) y destino distinto del original: escribe el destino y después borra el original. Si el original no existe → <code>error_not_found</code>.
+    - Crea la carpeta de la orientación si no existe (<code>mkdir(..., 0775, true)</code>).
+    - Si falla la escritura → <code>CustomCollageException('collage:generator:configuration_saving_error')</code>.
+  - <code>public function delete(string $orientation, string $id): void</code>. Lanza <code>error_not_found</code> si no existe.</p>
+<ul>
+<li>[ ] <strong>Step 1: Escribir los tests que fallan</strong></li>
+</ul>
+<pre><code class="language-php">public function testSaveNewWritesFileWithName(): void
+// save(['layout'=&gt;[[1],[2]]], 'Boda Ana', 'landscape', false) === ['orientation'=&gt;'landscape','id'=&gt;'boda-ana']
+// load('landscape','boda-ana')['name'] === 'Boda Ana'
+
+public function testSaveNewRejectsExistingNameAndReportsIt(): void
+// crea 'Boda Ana'; save otra vez 'boda  ana!' → CustomCollageException
+// getTranslationKey() === 'collage:generator:error_exists'
+// getContext() === ['name'=&gt;'Boda Ana','orientation'=&gt;'landscape']
+
+public function testSameNameInOtherOrientationIsAllowed(): void
+// 'Boda Ana' landscape y portrait → los dos existen
+
+public function testSaveExistingWithoutChangesOverwritesInPlace(): void
+// crea; save($nuevoLayout, 'Boda Ana', 'landscape', false, 'landscape', 'boda-ana') === mismo ref; layout actualizado
+
+public function testRenameByNameMovesFile(): void
+// original boda-ana → nombre 'Boda Ana y Luis' → ref id 'boda-ana-y-luis'; boda-ana.json ya no existe
+
+public function testToggleDuplicateRenamesFileBothWays(): void
+// 'Boda' sin dup → con dup: id '2x-boda', 'boda.json' borrado; otra vez sin dup: id 'boda', '2x-boda.json' borrado
+
+public function testChangeOrientationMovesFile(): void
+// landscape/boda → portrait: portrait/boda.json existe, landscape/boda.json no
+
+public function testRenameOntoAnotherCollageIsRejectedAndKeepsBoth(): void
+// existen 'Uno' y 'Dos'; renombrar 'Uno' a 'Dos' → error_exists con name 'Dos'; uno.json y dos.json siguen igual
+
+public function testDuplicateWithOddImagesIsRejected(): void
+// layout de 3 elementos con duplicate=true → error_odd_images; no se crea archivo
+
+public function testNameStartingWith2xForcesOddValidation(): void
+// save(layout de 3, '2x Boda', 'landscape', false) → error_odd_images
+
+public function testEmptyNameIsRejected(): void        // '   ' → error_invalid_name
+
+public function testDeleteRemovesFile(): void
+public function testDeleteMissingThrowsNotFound(): void
+</code></pre>
+<ul>
+<li>[ ] <strong>Step 2: Ejecutar los tests y verificar que fallan</strong></li>
+</ul>
+<p>Run: <code>$PHPUNIT --filter CustomCollageServiceTest</code>
+Expected: FAIL en los tests nuevos (<code>Call to undefined method ...::save()</code>).</p>
+<ul>
+<li>
+<p>[ ] <strong>Step 3: Implementar <code>save()</code> y <code>delete()</code> según la interfaz</strong></p>
+</li>
+<li>
+<p>[ ] <strong>Step 4: Ejecutar los tests y verificar que pasan</strong></p>
+</li>
+</ul>
+<p>Run: <code>$PHPUNIT --filter CustomCollageServiceTest</code>
+Expected: PASS (todos, también los de la Task 1).</p>
+<ul>
+<li>[ ] <strong>Step 5: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add src/Service/CustomCollageService.php tests/Unit/Service/CustomCollageServiceTest.php
+git commit -m &quot;feat: save, rename and delete custom collages&quot;
+</code></pre>
+<hr />
+<h3 id="task-3-actualizar-la-configuracion-de-admin-al-renombrar-o-eliminar">Task 3: Actualizar la configuración de Admin al renombrar o eliminar</h3>
+<p><strong>Files:</strong>
+- Modify: <code>src/Service/CustomCollageService.php</code>
+- Test: <code>tests/Unit/Service/CustomCollageServiceTest.php</code></p>
+<p><strong>Interfaces:</strong>
+- Produces (funciones puras sobre la sección <code>collage</code> de la configuración):
+  - <code>public static function renameInConfig(array $collageConfig, string $oldId, string $newId): array</code>. Cambia <code>layout</code> si es igual a <code>$oldId</code> y cada aparición de <code>$oldId</code> en <code>layouts_enabled</code>. Compara también con <code>"$oldId.json"</code> y escribe <code>$newId</code> (sin <code>.json</code>).
+  - <code>public static function removeFromConfig(array $collageConfig, string $id): array</code>. Quita <code>$id</code> y <code>"$id.json"</code> de <code>layouts_enabled</code> y reindexa con <code>array_values</code>. No toca <code>layout</code>.
+  - <code>public static function isActive(array $collageConfig, string $orientation, string $id): bool</code>. Devuelve <code>true</code> si <code>layout</code> (sin <code>.json</code>) === <code>$id</code> y <code>orientation</code> === <code>$orientation</code>.</p>
+<ul>
+<li>[ ] <strong>Step 1: Escribir los tests que fallan</strong></li>
+</ul>
+<pre><code class="language-php">public function testRenameInConfigUpdatesLayoutAndEnabled(): void
+// ['layout'=&gt;'boda','layouts_enabled'=&gt;['2+2-1','boda']] → ['layout'=&gt;'2x-boda','layouts_enabled'=&gt;['2+2-1','2x-boda']]
+public function testRenameInConfigLeavesOtherLayoutsAlone(): void
+// ['layout'=&gt;'2+2-1','layouts_enabled'=&gt;['2+2-1']] sin cambios
+public function testRenameInConfigHandlesJsonSuffix(): void
+// ['layout'=&gt;'boda.json','layouts_enabled'=&gt;['boda.json']] → 'boda-ana' en ambos
+public function testRemoveFromConfig(): void
+// ['layout'=&gt;'2+2-1','layouts_enabled'=&gt;['boda','2+2-1']] → layouts_enabled === ['2+2-1']
+public function testIsActive(): void
+// layout 'boda', orientation 'landscape': isActive(...,'landscape','boda') true; ('portrait','boda') false; ('landscape','otro') false
+</code></pre>
+<ul>
+<li>[ ] <strong>Step 2: Ejecutar los tests y verificar que fallan</strong></li>
+</ul>
+<p>Run: <code>$PHPUNIT --filter CustomCollageServiceTest</code>
+Expected: FAIL (<code>Call to undefined method ...::renameInConfig()</code>).</p>
+<ul>
+<li>
+<p>[ ] <strong>Step 3: Implementar las tres funciones</strong></p>
+</li>
+<li>
+<p>[ ] <strong>Step 4: Ejecutar los tests y verificar que pasan</strong></p>
+</li>
+</ul>
+<p>Run: <code>$PHPUNIT</code>
+Expected: PASS (toda la suite).</p>
+<ul>
+<li>[ ] <strong>Step 5: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add src/Service/CustomCollageService.php tests/Unit/Service/CustomCollageServiceTest.php
+git commit -m &quot;feat: keep admin collage config in sync with renamed or deleted collages&quot;
+</code></pre>
+<hr />
+<h3 id="task-4-pagina-del-generador-php-acciones-carga-por-url-y-textos">Task 4: Página del generador (PHP): acciones, carga por URL y textos</h3>
+<p><strong>Files:</strong>
+- Modify: <code>admin/generator/index.php</code>
+- Modify: <code>resources/lang/en.json</code>, <code>resources/lang/es.json</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: todo <code>CustomCollageService</code> (Tasks 1-3), <code>Collage::calculateLimit(array $collageConfig, $logger): array</code> (devuelve <code>['limit' =&gt; int, 'placeholderEnabled' =&gt; bool]</code>), <code>ConfigurationService::update(array)</code>, <code>LanguageService::translate(string)</code>.
+- Produces (lo que usa el JS de la Task 5):
+  - GET <code>?layout=&lt;orientation&gt;/&lt;id&gt;</code> carga ese collage. GET <code>?layout=legacy</code> carga <code>private/collage.json</code>. Sin parámetro, collage en blanco.
+  - Inputs ocultos en <code>.general_settings</code>: <code>#current_config</code> (JSON del collage cargado o <code>''</code>), <code>#start_preloaded</code> (<code>'1'</code> si hay collage cargado), <code>#loaded_ref</code> (<code>'&lt;orientation&gt;/&lt;id&gt;'</code>, <code>'legacy'</code> o <code>''</code>).
+  - Lista <code>&lt;select id="collage_list"&gt;</code>: <code>&lt;option value=""&gt;</code> en blanco, <code>&lt;optgroup&gt;</code> "Horizontal"/"Vertical" con <code>value="&lt;orientation&gt;/&lt;id&gt;"</code> y el <code>name</code> como texto, y <code>&lt;option value="legacy"&gt;collage.json (antiguo)&lt;/option&gt;</code> si existe <code>private/collage.json</code>. La opción del collage cargado va <code>selected</code>.
+  - Campos: <code>input[name='collage_name']</code> (valor = <code>name</code> cargado), <code>select[name='collage_orientation']</code> (<code>landscape</code>/<code>portrait</code>; valor = carpeta del cargado; sin collage, la orientación de Admin <code>$config['collage']['orientation']</code>), <code>input[type=checkbox][name='collage_duplicate']</code> (marcado si el id cargado empieza con <code>2x</code>).
+  - Botones: <code>#loadCollage</code>, <code>#newCollage</code>, <code>#deleteCollage</code>, <code>#saveCollage</code>, <code>#saveCollageAsNew</code>.
+  - El formulario oculto <code>#configuration_form</code> ahora envía: <code>action</code> (<code>save</code>|<code>save_as</code>|<code>delete</code>), <code>new-configuration</code>, <code>collage-name</code>, <code>collage-orientation</code>, <code>collage-duplicate</code> (<code>'1'</code>/<code>'0'</code>), <code>original-ref</code> (<code>'&lt;orientation&gt;/&lt;id&gt;'</code> o <code>''</code>).</p>
+<ul>
+<li>[ ] <strong>Step 1: Quitar el uso de <code>private/collage.json</code> como destino</strong></li>
+</ul>
+<p>Quitar el bloque <code>if (isset($_POST['new-configuration']))</code> actual (líneas ~39-87) y el aviso <code>please_enable_write</code> sobre <code>collage.json</code>. El botón "Load current configuration" (líneas ~244-250) desaparece: lo reemplaza la lista.</p>
+<ul>
+<li>[ ] <strong>Step 2: Manejar las acciones POST</strong></li>
+</ul>
+<p><code>$service = new CustomCollageService(PathUtility::getAbsolutePath('private/collage/layouts'));</code>
+- <code>save</code>: <code>original-ref</code> obligatorio y distinto de <code>legacy</code>. Si no se cumple → <code>error_invalid_request</code>.
+- <code>save</code> / <code>save_as</code>: <code>json_decode($_POST['new-configuration'], true)</code> (si no es array → <code>error_invalid_request</code>). Llamar a <code>$service-&gt;save(...)</code>. Si el id cambió y el original no era legacy → <code>$config['collage'] = CustomCollageService::renameInConfig(...)</code>. Después, si <code>isActive($config['collage'], ref.orientation, ref.id)</code> → <code>calculateLimit</code> y poner <code>limit</code> y <code>placeholder</code> como hace <code>api/admin.php:281-290</code>. Si la configuración cambió, <code>ConfigurationService::update($config)</code>. Responder con redirect <code>303</code> a <code>?layout=&lt;orientation&gt;/&lt;id&gt;&amp;saved=1</code>.
+- <code>delete</code>: si <code>isActive(...)</code> → error <code>collage:generator:error_delete_active</code>. Si no, <code>$service-&gt;delete(...)</code>, <code>removeFromConfig</code>, <code>update</code> si cambió, y redirect a la página sin parámetros con <code>&amp;deleted=1</code>.
+- <code>CustomCollageException</code> → mostrar <code>translate($e-&gt;getTranslationKey())</code> con <code>%name%</code> y <code>%orientation%</code> sustituidos desde <code>getContext()</code> (orientación traducida con <code>collage:generator:orientation_landscape|portrait</code>). Usar el mecanismo de error que ya tiene la página (<code>$error</code> + el mensaje que se muestra hoy para <code>configuration_saving_error</code>). En vez de un booleano, guardar el texto en <code>$errorMessage</code>. Volver a mostrar el JSON enviado para no perder lo editado: <code>#current_config</code> = el JSON del POST, <code>#start_preloaded</code> = <code>'1'</code>, y los campos con lo que envió el usuario.
+- <code>?saved=1</code> → mensaje <code>collage:generator:configuration_saved</code>. <code>?deleted=1</code> → <code>collage:generator:collage_deleted</code>.</p>
+<ul>
+<li>[ ] <strong>Step 3: Carga por GET y controles de la parte de arriba</strong></li>
+</ul>
+<p>Resolver <code>?layout=</code> con <code>$service-&gt;load()</code> (o <code>private/collage.json</code> para <code>legacy</code>). Si <code>load</code> lanza <code>error_not_found</code>, mostrar el error y empezar en blanco. Pintar la lista, los campos y los botones de <strong>Produces</strong> al principio de <code>.general_settings</code>, con los helpers de <code>AdminInput</code> que ya usa la página (<code>renderInput</code>, <code>renderSelect</code>/<code>renderCheckbox</code>, <code>renderCta</code>). <code>#saveCollage</code> se pinta desactivado si <code>#loaded_ref</code> es <code>''</code> o <code>legacy</code>. <code>#deleteCollage</code> también.</p>
+<ul>
+<li>[ ] <strong>Step 4: Arreglar el botón "−" de cada foto</strong></li>
+</ul>
+<p>En el bucle de <code>#layout_containers</code> (línea ~604): quitar <code>hidden</code> del <code>div.absolute.top-1.right-1</code> y añadirle la clase <code>remove-image</code>. Cambiar el <code>onclick</code> a <code>onclick="hideImage('picture-&lt;?=$i?&gt;')"</code> (sin barras invertidas).</p>
+<ul>
+<li>[ ] <strong>Step 5: Textos</strong></li>
+</ul>
+<p>Añadir a <code>en.json</code> y <code>es.json</code> (y <code>manual:</code> solo en <code>en.json</code> si el script <code>format:lang</code> lo exige):</p>
+<table>
+<thead>
+<tr>
+<th>clave</th>
+<th>en</th>
+<th>es</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>collage:generator:saved_collages</code></td>
+<td>Saved collages</td>
+<td>Collages guardados</td>
+</tr>
+<tr>
+<td><code>collage:generator:load</code></td>
+<td>Load</td>
+<td>Cargar</td>
+</tr>
+<tr>
+<td><code>collage:generator:new</code></td>
+<td>New</td>
+<td>Nuevo</td>
+</tr>
+<tr>
+<td><code>collage:generator:delete</code></td>
+<td>Delete</td>
+<td>Eliminar</td>
+</tr>
+<tr>
+<td><code>collage:generator:save</code></td>
+<td>Save</td>
+<td>Guardar</td>
+</tr>
+<tr>
+<td><code>collage:generator:save_as_new</code></td>
+<td>Save as new</td>
+<td>Guardar como nuevo</td>
+</tr>
+<tr>
+<td><code>collage:generator:name</code></td>
+<td>Name</td>
+<td>Nombre</td>
+</tr>
+<tr>
+<td><code>collage:generator:orientation</code></td>
+<td>Orientation</td>
+<td>Orientación</td>
+</tr>
+<tr>
+<td><code>collage:generator:orientation_landscape</code></td>
+<td>Landscape</td>
+<td>Horizontal</td>
+</tr>
+<tr>
+<td><code>collage:generator:orientation_portrait</code></td>
+<td>Portrait</td>
+<td>Vertical</td>
+</tr>
+<tr>
+<td><code>collage:generator:duplicate</code></td>
+<td>Duplicate photos (2x strip)</td>
+<td>Duplicar fotos (tira 2x)</td>
+</tr>
+<tr>
+<td><code>collage:generator:legacy</code></td>
+<td>collage.json (old)</td>
+<td>collage.json (antiguo)</td>
+</tr>
+<tr>
+<td><code>collage:generator:confirm_delete</code></td>
+<td>Delete this collage?</td>
+<td>¿Eliminar este collage?</td>
+</tr>
+<tr>
+<td><code>collage:generator:collage_deleted</code></td>
+<td>Collage deleted</td>
+<td>Collage eliminado</td>
+</tr>
+<tr>
+<td><code>collage:generator:error_invalid_name</code></td>
+<td>Enter a name with letters or numbers</td>
+<td>Escribe un nombre con letras o números</td>
+</tr>
+<tr>
+<td><code>collage:generator:error_exists</code></td>
+<td>A collage named "%name%" (%orientation%) already exists</td>
+<td>Ya existe un collage «%name%» (%orientation%)</td>
+</tr>
+<tr>
+<td><code>collage:generator:error_odd_images</code></td>
+<td>A 2x strip needs an even number of photos</td>
+<td>Una tira 2x necesita un número par de fotos</td>
+</tr>
+<tr>
+<td><code>collage:generator:error_not_found</code></td>
+<td>Collage not found</td>
+<td>No se encontró el collage</td>
+</tr>
+<tr>
+<td><code>collage:generator:error_invalid_request</code></td>
+<td>Invalid request</td>
+<td>Petición no válida</td>
+</tr>
+<tr>
+<td><code>collage:generator:error_delete_active</code></td>
+<td>This collage is active in Admin; choose another layout before deleting it</td>
+<td>Este collage está activo en Admin; elige otro layout antes de eliminarlo</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>[ ] <strong>Step 6: Verificar el PHP</strong></li>
+</ul>
+<p>Run: <code>docker run --rm -v "$PWD":/app -w /app webdevops/php-apache:8.4 php -l admin/generator/index.php</code>
+Expected: <code>No syntax errors detected</code>.
+Run: <code>$PHPUNIT</code>
+Expected: PASS.</p>
+<ul>
+<li>[ ] <strong>Step 7: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add admin/generator/index.php resources/lang/en.json resources/lang/es.json
+git commit -m &quot;feat: generator page saves, loads and deletes named custom collages&quot;
+</code></pre>
+<hr />
+<h3 id="task-5-generador-js-controles-validacion-2x-y-quitar-fotos">Task 5: Generador (JS): controles, validación 2x y quitar fotos</h3>
+<p><strong>Files:</strong>
+- Modify: <code>assets/js/admin/generator.js</code></p>
+<p><strong>Interfaces:</strong>
+- Consumes: los ids, inputs y campos del formulario de la Task 4.
+- Produces:
+  - <code>saveConfiguration(action)</code> con <code>action</code> = <code>'save'</code> | <code>'save_as'</code>. Reemplaza la función <code>saveConfiguration()</code> actual (línea ~433). El botón redondo que hoy llama a <code>saveConfiguration()</code> (index.php ~729) pasa a llamar a <code>saveConfiguration(loadedRef &amp;&amp; loadedRef !== 'legacy' ? 'save' : 'save_as')</code>.
+  - <code>updateRemoveButtons()</code>. Muestra el botón <code>.remove-image</code> de cada foto visible y lo oculta si solo queda una visible.</p>
+<ul>
+<li>
+<p>[ ] <strong>Step 1: Botones de la lista</strong></p>
+</li>
+<li>
+<p><code>#loadCollage</code> → <code>window.location.search = '?layout=' + encodeURIComponent(&lt;valor de #collage_list&gt;)</code>. No hace nada si el valor está vacío.</p>
+</li>
+<li><code>#newCollage</code> → <code>window.location.search = ''</code>.</li>
+<li>
+<p><code>#deleteCollage</code> → <code>confirm(&lt;texto de confirm_delete&gt;)</code>. Si se acepta, enviar el formulario con <code>action=delete</code> y <code>original-ref=#loaded_ref</code>. Pasar el texto traducido desde PHP en un <code>data-confirm</code> del botón.</p>
+</li>
+<li>
+<p>[ ] <strong>Step 2: <code>saveConfiguration(action)</code></strong></p>
+</li>
+</ul>
+<p>Igual que la función actual para construir <code>configuration</code> (incluido <code>layout</code> con las fotos visibles), y además:
+- Si <code>collage_name</code> está vacío → abrir el modal de <code>photoboothTools</code> con el texto de <code>error_invalid_name</code> y no enviar.
+- Si <code>collage_duplicate</code> está marcado y <code>configuration.layout.length % 2 !== 0</code> → modal con <code>error_odd_images</code> y no enviar.
+- Rellenar <code>action</code>, <code>new-configuration</code>, <code>collage-name</code>, <code>collage-orientation</code>, <code>collage-duplicate</code>, <code>original-ref</code> (= <code>#loaded_ref</code> solo si <code>action === 'save'</code>; si no, <code>''</code>) y enviar <code>#configuration_form</code>.
+- Los textos de los dos errores llegan desde PHP como <code>data-</code> en <code>#configuration_form</code> (<code>data-error-name</code>, <code>data-error-odd</code>).
+- Quitar la rama de <code>#can_submit</code> / <code>enable_write_message</code> (los errores de escritura los devuelve el servidor).</p>
+<ul>
+<li>[ ] <strong>Step 3: Forzar "Duplicar" con nombres que empiezan con 2x</strong></li>
+</ul>
+<p>Función <code>syncDuplicateWithName()</code>, llamada en cada <code>input</code> de <code>collage_name</code> y al cargar la página. Si el nombre, pasado a minúsculas y sin espacios al principio, empieza con <code>2x</code>, marca <code>collage_duplicate</code> y lo desactiva (<code>disabled</code>). Si no, lo vuelve a activar y, si la marca la había puesto el nombre, la quita. Al enviar, <code>collage-duplicate</code> sale de <code>.prop('checked')</code>, que también funciona con la casilla desactivada.</p>
+<ul>
+<li>[ ] <strong>Step 4: Quitar fotos</strong></li>
+</ul>
+<p><code>hideImage(containerId)</code> llama a <code>updateRemoveButtons()</code> al final. <code>#addImage</code> también la llama después de mostrar el hueco. <code>loadCurrentConfig()</code> la llama al terminar. En la carga inicial se llama siempre. Después de ocultar una foto también hay que refrescar la vista previa: llamar a lo mismo que llama hoy un cambio en los ajustes (<code>changeGeneralSetting()</code>).</p>
+<ul>
+<li>[ ] <strong>Step 5: Lint</strong></li>
+</ul>
+<p>Run: <code>docker run --rm -v "$PWD":/app -w /app node:20 sh -c "npm ci --ignore-scripts -s &amp;&amp; npx eslint assets/js/admin/generator.js &amp;&amp; npx prettier --check assets/js/admin/generator.js"</code>
+Expected: sin errores. Si prettier se queja, <code>npx prettier --write</code> sobre ese archivo y volver a ejecutar.</p>
+<ul>
+<li>[ ] <strong>Step 6: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add assets/js/admin/generator.js admin/generator/index.php
+git commit -m &quot;feat: generator UI for named collages, 2x validation and removing photos&quot;
+</code></pre>
+<hr />
+<h3 id="task-6-prueba-de-punta-a-punta-en-la-imagen-docker">Task 6: Prueba de punta a punta en la imagen Docker</h3>
+<p><strong>Files:</strong> ninguno (solo verificación). Si aparece un bug, se arregla en el archivo que corresponda, con su test si es del servicio, y se hace commit aparte.</p>
+<ul>
+<li>[ ] <strong>Step 1: Compilar y arrancar</strong></li>
+</ul>
+<p>Run: <code>docker compose up -d --build</code> y después <code>curl -s -o /dev/null -w '%{http_code}' http://localhost/admin/generator/</code>
+Expected: la imagen compila (incluye <code>npm run build</code>, que compila <code>generator.js</code>). El curl devuelve <code>200</code> o el <code>302</code> del login de Admin.</p>
+<ul>
+<li>[ ] <strong>Step 2: Recorrido en el navegador</strong> (<code>http://localhost/admin/generator/</code>, con login si lo pide)</li>
+</ul>
+<p>Comprobar, en este orden:
+1. Collage nuevo con 4 fotos, nombre "Navidad 2 + 2", Horizontal → Guardar como nuevo. La URL termina en <code>?layout=landscape/navidad-2-2&amp;saved=1</code> y el archivo existe: <code>docker compose exec photobooth ls /app/private/collage/layouts/landscape</code>.
+2. Quitar una foto con "−" → quedan 3 en ajustes y en la vista previa. Con 1 sola, el "−" no se ve.
+3. Con 3 fotos, marcar Duplicar → Guardar → aviso de número par, no se envía.
+4. Con 4 fotos y Duplicar → Guardar → el archivo pasa a <code>2x-navidad-2-2.json</code> y el viejo ya no está.
+5. Escribir "2x Prueba" como nombre → la casilla Duplicar se marca sola y no se puede desmarcar. Borrar el "2x" → se puede desmarcar otra vez.
+6. Guardar como nuevo con el mismo nombre → aviso «Ya existe un collage «Navidad 2 + 2» (Horizontal)».
+7. En Admin → Collage, elegir el layout "Navidad 2 + 2" y guardar. Volver al generador, cambiar el nombre a "Navidad Fiesta" y Guardar → en Admin el layout seleccionado sigue siendo ese collage, ahora con el nombre nuevo. El número de fotos es 2 (2x de 4 huecos).
+8. Eliminar ese collage → aviso de que está activo. Elegir otro layout en Admin, volver y Eliminar → desaparece de la lista.
+9. Sacar un collage desde Photobooth con un layout custom guardado → se genera sin errores (<code>docker compose logs --tail 50</code>).</p>
+<ul>
+<li>[ ] <strong>Step 3: Apagar</strong></li>
+</ul>
+<p>Run: <code>docker compose down</code> (<strong>sin</strong> <code>-v</code>).</p>
+<hr />
+<h2 id="despues-del-plan-no-es-parte-de-la-implementacion">Después del plan (no es parte de la implementación)</h2>
+<ul>
+<li>Hacer merge de <code>custom-collages</code> en <code>docker-wsl-camera</code> cuando el usuario lo apruebe.</li>
+</ul>
+              
+            </div>
+          </div><footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <!-- Copyright etc -->
+  </div>
+
+  Built with <a href="https://www.mkdocs.org/">MkDocs</a> using a <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a> provided by <a href="https://readthedocs.org">Read the Docs</a>.
+</footer>
+          
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <div class="rst-versions" role="note" aria-label="Versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    
+        <span>
+          <a href="https://github.com/PhotoboothProject/photobooth" class="fa fa-github" style="color: #fcfcfc"> GitHub</a>
+        </span>
+    
+    
+    
+  </span>
+</div>
+    <script src="../../../js/jquery-3.6.0.min.js"></script>
+    <script>var base_url = "../../..";</script>
+    <script src="../../../js/theme_extra.js"></script>
+    <script src="../../../js/theme.js"></script>
+      <script src="../../../search/main.js"></script>
+    <script>
+        jQuery(function () {
+            SphinxRtdTheme.Navigation.enable(true);
+        });
+    </script>
+
+</body>
+</html>
