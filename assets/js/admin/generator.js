@@ -6,13 +6,132 @@ $(function () {
     } else {
         changeGeneralSetting();
     }
+    updateRemoveButtons();
+    const canDelete = $('#configuration_form').data('can-save') === 1;
+    $('#deleteCollage').prop('disabled', !canDelete).toggleClass('opacity-50', !canDelete);
+    validateCollageName();
+    trackUnsavedChanges();
 });
+
+// Unsaved changes: set by any edit in the settings, cleared when the form is submitted
+let generatorDirty = false;
+
+function trackUnsavedChanges() {
+    const settings = document.querySelector('.result_positions');
+    const markDirty = function (event) {
+        if (event.target && event.target.id !== 'collage_list') {
+            generatorDirty = true;
+        }
+    };
+    // Capture phase: the image pickers dispatch a 'change' event that does not bubble
+    settings.addEventListener('input', markDirty, true);
+    settings.addEventListener('change', markDirty, true);
+    window.addEventListener('beforeunload', function (event) {
+        if (generatorDirty) {
+            event.preventDefault();
+            event.returnValue = '';
+        }
+    });
+}
+
+function confirmDiscardChanges() {
+    if (!generatorDirty) {
+        return true;
+    }
+    if (!window.confirm($('#configuration_form').data('confirm-discard'))) {
+        return false;
+    }
+    generatorDirty = false;
+    return true;
+}
+
+function submitGeneratorForm() {
+    generatorDirty = false;
+    $('#configuration_form').trigger('submit');
+}
+
+// Save writes to the open collage, or creates it when the editor holds a new (or old collage.json) one
+function defaultSaveAction() {
+    return $('#configuration_form').data('can-save') === 1 ? 'save' : 'save_as';
+}
 
 // triggers
 $(window).on('resize', changeGeneralSetting);
 $('[data-trigger=\'general\']').change(changeGeneralSetting);
 $('[data-trigger=\'image\']').change(handleInputUpdate);
-$('#loadCurrentConfiguration').click(loadCurrentConfig);
+$('input[name=\'collage_name\']').on('input', validateCollageName);
+// Picking a collage in the list opens it; "New collage" (empty value) starts a blank one
+$('#collage_list').change(function () {
+    const list = $(this);
+    if (!confirmDiscardChanges()) {
+        list.val($('#loaded_ref').val());
+        return;
+    }
+    const ref = list.val();
+    window.location.search = ref ? '?layout=' + encodeURIComponent(ref) : '';
+});
+$('#newCollage').click(function () {
+    if (confirmDiscardChanges()) {
+        window.location.search = '';
+    }
+});
+$('#deleteCollage').click(function () {
+    const form = $('#configuration_form');
+    if (!window.confirm(form.data('confirm-delete'))) {
+        return;
+    }
+    form.find('input[name=\'action\']').val('delete');
+    form.find('input[name=\'original-ref\']').val($('#loaded_ref').val());
+    submitGeneratorForm();
+});
+$('#saveCollage').click(function () {
+    saveConfiguration(defaultSaveAction());
+});
+$('#saveCollageAsNew').click(function () {
+    saveConfiguration('save_as');
+});
+
+// Same conversion as CustomCollageService::slugify() on the server (iconv transliteration)
+function collageSlug(name) {
+    return String(name || '')
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[×✕✖]/g, 'x')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '');
+}
+
+// The "2x" prefix of the file name marks a 2x strip, so names can't start with "2x":
+// only the "Duplicate photos" option decides it
+function collageNameStartsWith2x() {
+    return collageSlug($('input[name=\'collage_name\']').val()).startsWith('2x');
+}
+
+function validateCollageName() {
+    const invalid = collageNameStartsWith2x();
+    const canSave = $('#configuration_form').data('can-save') === 1;
+    $('#collage_name_error').toggleClass('hidden', !invalid);
+    // Save as new only makes a copy of a saved collage; for a new one Save already creates it
+    $('#saveCollage').prop('disabled', invalid).toggleClass('opacity-50', invalid);
+    $('#saveCollageAsNew')
+        .prop('disabled', invalid || !canSave)
+        .toggleClass('opacity-50', invalid || !canSave);
+}
+
+// The remove button is hidden when only one photo is left
+function updateRemoveButtons() {
+    const visible = $('#layout_containers').find('div.image_layout:not(.hidden)');
+    visible.find('.remove-image').toggleClass('hidden', visible.length <= 1);
+}
+
+function showGeneratorError(message) {
+    photoboothTools.modal.open();
+    const modalBody = photoboothTools.modal.element.querySelector('.modal-body');
+    const messageDiv = document.createElement('div');
+    messageDiv.innerText = message;
+    modalBody.appendChild(messageDiv);
+}
 function toPublicUrl(path) {
     if (!path) {
         return '';
@@ -156,6 +275,7 @@ function loadCurrentConfig() {
 
     //start rendering
     changeGeneralSetting();
+    updateRemoveButtons();
 }
 
 function changeGeneralSetting() {
@@ -419,18 +539,34 @@ function calculateImgDimensions(width, height, angle, aspect_ratio, times, best_
 $('#addImage').click(function () {
     const layout_settings = $('#layout_containers').find('div[data-picture^=\'picture-\']:hidden:first');
     layout_settings.removeClass('hidden');
+    generatorDirty = true;
     const img_id = layout_settings.data('picture');
     $('#' + img_id).removeClass('hidden');
+    updateRemoveButtons();
+    changeGeneralSetting();
 });
 
 // eslint-disable-next-line no-unused-vars
 function hideImage(containerId) {
     $('div[data-picture=\'' + containerId + '\'').addClass('hidden');
     $('div#' + containerId).addClass('hidden');
+    generatorDirty = true;
+    updateRemoveButtons();
+    changeGeneralSetting();
 }
 
-// eslint-disable-next-line no-unused-vars
-function saveConfiguration() {
+function saveConfiguration(action) {
+    const form = $('#configuration_form');
+    const name = String($('input[name=\'collage_name\']').val() || '').trim();
+    const duplicate = $('input[type=\'checkbox\'][name=\'collage_duplicate\']').prop('checked');
+    if (name === '') {
+        showGeneratorError(form.data('error-name'));
+        return;
+    }
+    if (collageNameStartsWith2x()) {
+        showGeneratorError(form.data('error-name2x'));
+        return;
+    }
     let configuration = {
         width: $('input[name=\'final_width\']').val(),
         height: $('input[name=\'final_height\']').val(),
@@ -468,26 +604,18 @@ function saveConfiguration() {
         configuration.layout.push(single_image_layout);
     });
 
-    const canSubmit = $('#can_submit').val();
-    const stringedConfiguration = customStringify(configuration);
-
-    if (canSubmit === '1') {
-        $('input[name=\'new-configuration\']').val(stringedConfiguration);
-        $('#configuration_form').trigger('submit');
-    } else {
-        photoboothTools.modal.open();
-        const modalBody = photoboothTools.modal.element.querySelector('.modal-body');
-        const enableWriteMessage = $('#enable_write_message').val();
-
-        const messageDiv = document.createElement('div');
-        messageDiv.innerText = enableWriteMessage;
-        modalBody.appendChild(messageDiv);
-
-        const jsonDiv = document.createElement('div');
-        jsonDiv.innerText = stringedConfiguration;
-        jsonDiv.style.fontFamily = 'monospace';
-        modalBody.appendChild(jsonDiv);
+    if (duplicate && configuration.layout.length % 2 !== 0) {
+        showGeneratorError(form.data('error-odd'));
+        return;
     }
+
+    form.find('input[name=\'action\']').val(action);
+    form.find('input[name=\'new-configuration\']').val(customStringify(configuration));
+    form.find('input[name=\'collage-name\']').val(name);
+    form.find('input[name=\'collage-orientation\']').val($('select[name=\'collage_orientation\']').val());
+    form.find('input[name=\'collage-duplicate\']').val(duplicate ? '1' : '0');
+    form.find('input[name=\'original-ref\']').val(action === 'save' ? $('#loaded_ref').val() : '');
+    submitGeneratorForm();
 }
 
 function customStringify(configuration) {
