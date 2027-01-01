@@ -1,0 +1,10 @@
+#!/bin/bash
+# Live view source for go2rtc. Runs gphoto2 in the background so a SIGINT
+# during camera init does not kill it, and forwards SIGINT so gphoto2 can
+# close live view cleanly (otherwise the D5300 mirror stays up).
+trap '' PIPE
+trap 'trap "" INT TERM; kill -INT $p; sleep 3; kill -INT $p 2>/dev/null' INT TERM
+gphoto2 --capture-movie --stdout &
+p=$!
+wait $p
+wait $p
